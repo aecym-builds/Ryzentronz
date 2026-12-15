@@ -156,12 +156,15 @@ public class ClassWidget extends AppWidgetProvider {
     }
 
     private static int bgFor(String key) {
-        // All leisure-hour messages use the sunset orange gradient.
-        if ("rest".equals(key) || "chadukondi".equals(key) || "paduko".equals(key)
-                || "topper".equals(key) || "proxy".equals(key) || "nidra".equals(key)
-                || "padukunta".equals(key) || "sunday".equals(key)) {
-            return R.drawable.grad_rest;
-        }
+        // Slot-wise varied leisure gradients (match app GRAD + grad_*.xml).
+        if ("rest".equals(key)) return R.drawable.grad_rest;
+        if ("chadukondi".equals(key)) return R.drawable.grad_chadukondi;
+        if ("paduko".equals(key)) return R.drawable.grad_paduko;
+        if ("topper".equals(key)) return R.drawable.grad_topper;
+        if ("proxy".equals(key)) return R.drawable.grad_proxy;
+        if ("nidra".equals(key)) return R.drawable.grad_nidra;
+        if ("padukunta".equals(key)) return R.drawable.grad_padukunta;
+        if ("sunday".equals(key)) return R.drawable.grad_sunday;
         return R.drawable.grad_neutral;
     }
 
