@@ -20,7 +20,7 @@
   .brand{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
   .date{font-size:11px;color:var(--dim);margin-top:2px}
   .clock{font-size:38px;font-weight:800;letter-spacing:-.04em;margin-top:8px;line-height:1}
-  .head-right{display:flex;align-items:center;gap:10px;margin-right:18px}.brainwash{width:92px;height:92px;object-fit:cover;object-position:50% 50%;background:#A31616;border-radius:20px;border:1px solid rgba(255,255,255,.18)}.egg{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:.85;flex:0 0 auto}
+  .head-right{display:flex;align-items:center;gap:10px;margin-right:18px}.brainwash-wrap{position:relative;width:92px;height:92px;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,.18);background:#A31616;flex:0 0 auto}.brainwash-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.brainwash{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:50% 50%;visibility:hidden}.brainwash.ready{visibility:visible}.egg{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;opacity:.85;flex:0 0 auto}
 
   .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
   .stat{background:var(--card);border-radius:20px;padding:14px}.stat[style]{color:#fff}
@@ -87,7 +87,7 @@
       <div class="date" id="date">—</div>
       <div class="clock" id="clock">—</div>
     </div>
-    <div class="head-right"><video class="brainwash" src="brainwash.mp4" autoplay muted loop playsinline preload="auto"></video><button class="egg" onclick="openEgg()" title="Surprise">🥚</button></div>
+    <div class="head-right"><div class="brainwash-wrap"><img class="brainwash-poster" src="brainwash_poster.jpg" alt=""><video class="brainwash" src="brainwash.mp4" poster="brainwash_poster.jpg" autoplay muted loop playsinline preload="auto"></video></div><button class="egg" onclick="openEgg()" title="Surprise">🥚</button></div>
   </div>
 
   <div id="widgetTip" style="display:none;background:linear-gradient(135deg,#B8329B,#F0544F);border-radius:20px;padding:14px;margin:18px 0 0"><div style="font-size:14px;font-weight:800">Widget add chesko</div><div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:4px">Home screen long-press → Widgets → Ryzentronz. Class / leisure line akkade kanipisthundi.</div><button onclick="dismissTip()" style="margin-top:10px;border:0;background:#fff;color:#B8329B;font-weight:800;font-size:12px;padding:8px 14px;border-radius:12px;cursor:pointer">Sare, chesa</button></div>
@@ -181,6 +181,7 @@ function openEgg(){const m=document.createElement('div');m.id='eggModal';
 function closeEgg(){const m=document.getElementById('eggModal');if(m)m.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEgg()});
 document.addEventListener('visibilitychange',()=>{const v=document.querySelector('.brainwash');if(!v)return;if(document.hidden)v.pause();else v.play().catch(()=>{})});
+(()=>{const v=document.querySelector('.brainwash');if(!v)return;const show=()=>v.classList.add('ready');v.addEventListener('playing',show);v.addEventListener('canplay',show);if(v.readyState>=3)show();v.play().catch(()=>{})})();
 function dismissTip(){try{localStorage.setItem('widgetTipSeen','1')}catch(e){}document.getElementById('widgetTip').style.display='none'}
 try{if(!localStorage.getItem('widgetTipSeen'))document.getElementById('widgetTip').style.display='block'}catch(e){}
 render();
