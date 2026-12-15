@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ryzentronz</title>
+<style>
+  :root{
+    --bg:#0E0E12;--card:#1C1C22;--dim:#8E8E9C;--txt:#fff;
+    --female:linear-gradient(135deg,#B8329B,#F0544F);
+    --male:linear-gradient(135deg,#2B4ACB,#38B6D3);
+    --neutral:linear-gradient(135deg,#2A2A35,#45455A);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);
+       font-family:Inter,Roboto,"Segoe UI",system-ui,sans-serif;padding:20px 16px 50px}
+  .app{max-width:980px;margin:0 auto}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .brand{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
+  .date{font-size:11px;color:var(--dim);margin-top:2px}
+  .clock{font-size:38px;font-weight:800;letter-spacing:-.04em;margin-top:8px;line-height:1}
+  .egg{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+       background:rgba(255,255,255,.06);font-size:16px;cursor:pointer;opacity:.7}
+
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+  .stat{background:var(--card);border-radius:20px;padding:14px}
+  .stat .k{font-size:9px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+  .stat .v{font-size:15px;font-weight:800;margin-top:7px;line-height:1.2}
+  .stat .s{font-size:10px;color:var(--dim);margin-top:4px}
+
+  .toggle{display:inline-flex;background:var(--card);border-radius:14px;padding:4px;gap:2px}
+  .toggle button{border:0;background:transparent;color:var(--dim);padding:9px 16px;border-radius:11px;
+       font-size:12px;font-weight:700;cursor:pointer}
+  .toggle button.on{background:#B8329B;color:#fff}
+
+  .days{display:flex;gap:8px;margin:16px 0 22px;overflow-x:auto;padding-bottom:4px}
+  .day-btn{flex:1;min-width:44px;border:1px solid #2A2A34;background:var(--card);color:var(--dim);
+       border-radius:14px;padding:10px 0;font-size:13px;font-weight:800;cursor:pointer}
+  .day-btn.on{background:linear-gradient(135deg,#B8329B,#F0544F);color:#fff;border-color:transparent}
+  .day-btn.today:not(.on){border-color:#B8329B;color:#F3B8E6}
+
+  /* timeline */
+  .timeline{display:flex;flex-direction:column}
+  .item{display:flex;gap:12px}
+  .rail{width:52px;display:flex;flex-direction:column;align-items:center;flex:0 0 52px}
+  .rail-time{font-size:10px;font-weight:800;color:var(--dim);height:20px}
+  .rail-dot{width:9px;height:9px;border-radius:50%;background:#555;flex:0 0 auto;margin-top:4px}
+  .item.now .rail-dot{background:#F0544F;box-shadow:0 0 0 4px rgba(240,84,79,.25)}
+  .rail-line{flex:1;width:2px;background:#26262F;margin:4px 0}
+  .item-body{flex:1;min-width:0;padding-bottom:10px}
+
+  .card{position:relative;overflow:hidden;border-radius:20px;padding:12px 15px;min-height:58px}
+  .card .grad{position:absolute;inset:0;z-index:-1}
+  .g-female .grad{background:var(--female)}.g-male .grad{background:var(--male)}
+  .g-neutral .grad{background:var(--neutral)}.g-line .grad{background:linear-gradient(135deg,#A12B8E,#E8428A)}
+  .subject{font-size:14px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+  .teacher{font-size:10px;color:rgba(255,255,255,.8);margin-top:3px;overflow-wrap:anywhere}
+  .tag{font-size:9px;font-weight:900;letter-spacing:.1em;background:#fff;color:#B8329B;
+       padding:3px 7px;border-radius:20px;margin-left:auto}
+  .item.now .card{box-shadow:0 0 0 2px #F3B8E6}
+  .row1{display:flex;align-items:center;gap:10px}
+  .line-card{min-height:76px;display:flex;flex-direction:column;justify-content:center}
+  .line-row{display:flex;align-items:center;gap:10px}
+  .line-range{font-size:10px;color:rgba(255,255,255,.85);margin-left:auto;white-space:nowrap;font-weight:700}
+  .subject.big{font-size:20px}
+
+  /* week */
+  .week{display:grid;grid-template-columns:repeat(7,minmax(148px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+  .col h3{font-size:10px;letter-spacing:.12em;color:var(--dim);margin:0 0 8px;text-align:center}
+  .col h3.today{color:#F3B8E6}
+  .col .card{margin-bottom:8px;padding:10px 11px;border-radius:16px;min-height:0}
+  .col .subject{font-size:11px}.col .teacher{font-size:8.5px}
+  .empty{font-size:11px;color:var(--dim);text-align:center;padding:20px 0}
+
+  #eggModal{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center}
+  #eggModal video{width:100%;height:100%;object-fit:contain}
+  #eggModal button{position:absolute;top:16px;right:16px;border:0;border-radius:50%;width:36px;height:36px;
+       background:rgba(255,255,255,.15);color:#fff;font-size:18px;cursor:pointer}
+  @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.clock{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <h1 class="brand">Ryzentronz</h1>
+      <div class="date" id="date">—</div>
+      <div class="clock" id="clock">—</div>
+    </div>
+    <button class="egg" onclick="openEgg()" title="Surprise">🥚</button>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="toggle">
+    <button id="btnWeek" class="on" onclick="setView('week')">Week grid</button>
+    <button id="btnDay" onclick="setView('day')">Day list</button>
+  </div>
+
+  <div class="days" id="days"></div>
+  <div id="content"></div>
+</div>
+
+<script>
+const C=(s,e,sub,t)=>({s:start(s),e:start(e),label:fmt(start(s))+' – '+fmt(start(e)),short:fmt(start(s)),sub,t});
+function start(x){const [h,m]=x.split(':').map(Number);return h*60+m}
+function fmt(x){let h=Math.floor(x/60),m=x%60,a=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+a}
+const DAYS=[
+ {name:'SUNDAY',items:[]},
+ {name:'MONDAY',items:[C('09:30','12:45','Camp / Clinicals',''),C('13:30','14:15','Pathology','Dr. Naik'),C('14:15','15:00','OBG','Dr. Sahithi'),C('15:00','15:45','Pathology','Dr. Thiyaga Priya'),C('15:45','16:30','Organon','Dr. Pradeep')]},
+ {name:'TUESDAY',items:[C('09:30','11:30','Clinicals',''),C('11:45','12:45','Pathology','Dr. Naik'),C('13:30','14:15','Organon','Dr. Pradeep'),C('14:15','15:00','POM','Dr. Priyanka'),C('15:00','16:30','Pathology / FMT Lab','')]},
+ {name:'WEDNESDAY',items:[C('09:30','10:30','OBG','Dr. Sahithi'),C('10:30','11:30','FMT','Dr. Veerendranth'),C('11:45','12:45','OBG','Dr. Sahithi'),C('13:30','14:15','Materia Medica','Dr. Cithanjali'),C('14:15','15:00','POM','Dr. Priyanka'),C('15:00','16:30','Pathology / FMT Lab','')]},
+ {name:'THURSDAY',items:[C('09:30','11:30','Clinicals',''),C('11:45','12:45','FMT','Dr. Veerendranth T'),C('13:30','14:15','Pathology','Dr. Naik'),C('14:15','15:00','Organon','Dr. Rahena'),C('15:00','15:45','Repertory','Dr. Sreeshamna'),C('15:45','16:30','Materia Medica','Dr. Cithanjali')]},
+ {name:'FRIDAY',items:[C('09:30','11:30','Clinicals',''),C('11:45','12:45','FMT','Dr. Veerendranth'),C('13:30','14:15','Materia Medica','Dr. Jayanthi'),C('14:15','15:00','Organon','Dr. Pradeep'),C('15:00','15:45','Pathology','Dr. Naik'),C('15:45','16:30','Materia Medica','Dr. Cithanjali')]},
+ {name:'SATURDAY',items:[C('09:30','10:30','Surgery','Dr. Suchithra'),C('10:30','11:30','Materia Medica','Dr. Jayanthi'),C('11:45','12:45','Surgery','Dr. Suchithra'),C('13:30','14:15','Library',''),C('14:15','16:30','Seminar','')]}
+];
+const SHORT=['S','M','T','W','T','F','S'];
+const FEMALE=['Dr. Sahithi','Dr. Priyanka','Dr. Cithanjali','Dr. Jayanthi','Dr. Suchithra','Dr. Sreeshamna','Dr. Thiyaga Priya','Dr. Rahena'];
+const MALE=['Dr. Naik','Dr. Pradeep','Dr. Veerendranth'];
+function colorOf(it){if(!it.t||/Clinical|Camp|Library|Seminar|Lab/.test(it.sub))return 'g-neutral';
+ if(FEMALE.some(f=>it.t.startsWith(f)))return 'g-female';if(MALE.some(m=>it.t.startsWith(m)))return 'g-male';return 'g-neutral'}
+function nowInfo(){const d=new Date();return{day:d.getDay(),min:d.getHours()*60+d.getMinutes(),
+ date:d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'}),
+ time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
+function stateOf(day,now){const it=DAYS[day].items;let cur=-1;it.forEach((x,i)=>{if(day===now.day&&now.min>=x.s&&now.min<x.e)cur=i});return cur}
+let view='week',selected=new Date().getDay();
+
+function card(it,cur,i,compact){
+  const cls=['card',colorOf(it)];
+  const body='<div class="row1"><div class="subject">'+it.sub+'</div>'+
+    (it.t?'<div class="teacher">'+it.t+'</div>':'')+(i===cur?'<div class="tag">NOW</div>':'')+'</div>';
+  return '<div class="'+cls.join(' ')+'"><div class="grad"></div>'+body+'</div>';
+}
+function timeline(day,now){
+  const items=DAYS[day].items;
+  const cur=stateOf(day,now);
+  let h='<div class="timeline">';
+  if(!items.length){h+='<div class="empty">No classes today</div>';return h+'</div>'}
+  items.forEach((it,i)=>{
+    h+='<div class="item'+(i===cur?' now':'')+'"><div class="rail"><div class="rail-time">'+it.short+'</div>'+
+       '<div class="rail-dot"></div><div class="rail-line"></div></div><div class="item-body">'+card(it,cur,i)+'</div></div>';
+  });
+  return h+'</div>';
+}
+function render(){
+  const now=nowInfo();
+  document.getElementById('date').textContent=now.date;
+  document.getElementById('clock').textContent=now.time;
+  const cur=stateOf(now.day,now),items=DAYS[now.day].items;
+  const status=cur>=0?'Now · '+items[cur].sub:(items.length?'Classes over':'No classes today');
+  document.getElementById('stats').innerHTML=
+    '<div class="stat"><div class="k">Today</div><div class="v">'+DAYS[now.day].name+'</div><div class="s">'+items.length+' classes</div></div>'+
+    '<div class="stat"><div class="k">Status</div><div class="v">'+status+'</div><div class="s">as of '+now.time+'</div></div>';
+  const ds=document.getElementById('days');ds.innerHTML='';
+  DAYS.forEach((d,i)=>{const b=document.createElement('button');
+    b.className='day-btn'+(i===selected?' on':'')+(i===now.day?' today':'');
+    b.textContent=SHORT[i];b.title=d.name;b.onclick=()=>{selected=i;view='day';render()};ds.appendChild(b)});
+  document.getElementById('btnWeek').className=view==='week'?'on':'';
+  document.getElementById('btnDay').className=view==='day'?'on':'';
+  const c=document.getElementById('content');
+  if(view==='day'){c.innerHTML=timeline(selected,now)}
+  else{
+    let h='<div class="week">';
+    DAYS.forEach((d,i)=>{const cur2=stateOf(i,now);
+      h+='<div class="col"><h3 class="'+(i===now.day?'today':'')+'" style="cursor:pointer" onclick="selected='+i+';view=\'day\';render()">'+d.name+'</h3>';
+      if(!d.items.length)h+='<div class="empty">No classes</div>';
+      d.items.forEach((it,k)=>h+='<div style="cursor:pointer" onclick="selected='+i+';view=\'day\';render()">'+card(it,cur2,k,true)+'</div>');h+='</div>'});
+    c.innerHTML=h+'</div>';
+  }
+}
+function setView(v){view=v;render()}
+function openEgg(){const m=document.createElement('div');m.id='eggModal';
+  m.innerHTML='<video src="easter.mp4" autoplay controls playsinline></video><button onclick="closeEgg()">✕</button>';
+  document.body.appendChild(m);const v=m.querySelector('video');if(v)v.play().catch(()=>{})}
+function closeEgg(){const m=document.getElementById('eggModal');if(m)m.remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEgg()});
+render();
+</script>
+</body>
+</html>
