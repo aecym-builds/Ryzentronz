@@ -14,7 +14,11 @@ cp -r "${ROOT}/res/." "${BUILD}/res/"
 mkdir -p "${BUILD}/assets"
 cp "${ROOT}/index.html" "${BUILD}/assets/index.html"
 cp "${ROOT}/easter.mp4" "${BUILD}/assets/easter.mp4"
-cp "${ROOT}/brainwash.mp4" "${BUILD}/assets/brainwash.mp4"
+if [ -f "${ROOT}/brainwash.mp4" ]; then
+  cp "${ROOT}/brainwash.mp4" "${BUILD}/assets/brainwash.mp4"
+else
+  echo "WARN: brainwash.mp4 missing in repo root — header video will be blank until maker adds it" >&2
+fi
 
 "${BT}/aapt2" compile --dir "${BUILD}/res" -o "${BUILD}/compiled.zip"
 "${BT}/aapt2" link \
