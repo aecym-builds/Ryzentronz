@@ -91,6 +91,7 @@
     <div class="head-right"><video class="brainwash" src="brainwash.mp4" autoplay muted loop playsinline preload="auto"></video><button class="egg" onclick="openEgg()" title="Surprise">🥚</button></div>
   </div>
 
+  <div id="widgetTip" style="display:none;background:linear-gradient(135deg,#B8329B,#F0544F);border-radius:20px;padding:14px;margin:18px 0 0"><div style="font-size:14px;font-weight:800">Widget add chesko</div><div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:4px">Home screen long-press → Widgets → Ryzentronz. Class / leisure line akkade kanipisthundi.</div><button onclick="dismissTip()" style="margin-top:10px;border:0;background:#fff;color:#B8329B;font-weight:800;font-size:12px;padding:8px 14px;border-radius:12px;cursor:pointer">Sare, chesa</button></div>
   <div class="stats" id="stats"></div>
 
   <div class="toggle">
@@ -124,7 +125,7 @@ function nowInfo(){const d=new Date();return{day:d.getDay(),min:d.getHours()*60+
  date:d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'}),
  time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
 function stateOf(day,now){const it=DAYS[day].items;let cur=-1;it.forEach((x,i)=>{if(day===now.day&&now.min>=x.s&&now.min<x.e)cur=i});return cur}
-const GRAD={rest:'linear-gradient(135deg,#F59E0B,#EF4444)',chadukondi:'linear-gradient(135deg,#F59E0B,#EF4444)',paduko:'linear-gradient(135deg,#F59E0B,#EF4444)',topper:'linear-gradient(135deg,#F59E0B,#EF4444)',proxy:'linear-gradient(135deg,#F59E0B,#EF4444)',nidra:'linear-gradient(135deg,#F59E0B,#EF4444)',padukunta:'linear-gradient(135deg,#F59E0B,#EF4444)',sunday:'linear-gradient(135deg,#F59E0B,#EF4444)'};
+const GRAD={rest:'linear-gradient(135deg,#F59E0B,#EF4444)',chadukondi:'linear-gradient(135deg,#312E81,#6D28D9)',paduko:'linear-gradient(135deg,#0F172A,#1E3A8A)',topper:'linear-gradient(135deg,#FBBF24,#F97316)',proxy:'linear-gradient(135deg,#0D9488,#22D3EE)',nidra:'linear-gradient(135deg,#FBBF24,#0D9488)',padukunta:'linear-gradient(135deg,#312E81,#1E3A8A)',sunday:'linear-gradient(135deg,#8B5CF6,#EC4899)'};
 function leisureLine(now){const m=now.min;
  if(now.day===0){if(m>=600&&m<750)return['Em undhi le inka',GRAD.sunday];if(m>=780&&m<840)return['sooper tasteuu',GRAD.sunday];if(m>=960&&m<1140)return['ipudu ayina worklu rayi!!',GRAD.sunday];if(m>=1200&&m<1320)return['repu veldhama?',GRAD.sunday];if(m>=570&&m<1320)return['No classes today',GRAD.sunday]}
  if(m>=1380||m<240)return['Paduko bro',GRAD.paduko];if(m>=240&&m<360)return['Topper lecharu',GRAD.topper];if(m>=360&&m<420)return['nidra chaal ley',GRAD.nidra];if(m>=420&&m<570)return['Proxy veyaru',GRAD.proxy];if(m>=990&&m<1140)return['Rest tisko',GRAD.rest];if(m>=1140&&m<1320)return['Chadukondi 1stuu',GRAD.chadukondi];if(m>=1320&&m<1380)return['Padukunta annav',GRAD.padukunta];return null}
@@ -180,6 +181,8 @@ function openEgg(){const m=document.createElement('div');m.id='eggModal';
 function closeEgg(){const m=document.getElementById('eggModal');if(m)m.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEgg()});
 document.addEventListener('visibilitychange',()=>{const v=document.querySelector('.brainwash');if(!v)return;if(document.hidden)v.pause();else v.play().catch(()=>{})});
+function dismissTip(){try{localStorage.setItem('widgetTipSeen','1')}catch(e){}document.getElementById('widgetTip').style.display='none'}
+try{if(!localStorage.getItem('widgetTipSeen'))document.getElementById('widgetTip').style.display='block'}catch(e){}
 render();
 </script>
 </body>
