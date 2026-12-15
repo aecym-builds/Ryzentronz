@@ -124,9 +124,10 @@ function nowInfo(){const d=new Date();return{day:d.getDay(),min:d.getHours()*60+
  date:d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'}),
  time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
 function stateOf(day,now){const it=DAYS[day].items;let cur=-1;it.forEach((x,i)=>{if(day===now.day&&now.min>=x.s&&now.min<x.e)cur=i});return cur}
+const GRAD={rest:'linear-gradient(135deg,#F59E0B,#EF4444)',chadukondi:'linear-gradient(135deg,#312E81,#6D28D9)',paduko:'linear-gradient(135deg,#0F172A,#1E3A8A)',topper:'linear-gradient(135deg,#FBBF24,#F97316)',proxy:'linear-gradient(135deg,#0D9488,#22D3EE)',nidra:'linear-gradient(135deg,#FBBF24,#0D9488)',padukunta:'linear-gradient(135deg,#312E81,#1E3A8A)',sunday:'linear-gradient(135deg,#8B5CF6,#EC4899)'};
 function leisureLine(now){const m=now.min;
- if(now.day===0){if(m>=600&&m<750)return'Em undhi le inka';if(m>=780&&m<840)return'sooper tasteuu';if(m>=960&&m<1140)return'ipudu ayina worklu rayi!!';if(m>=1200&&m<1320)return'repu veldhama?';if(m>=570&&m<1320)return'No classes today'}
- if(m>=1380||m<240)return'Paduko bro';if(m>=240&&m<360)return'Topper lecharu';if(m>=360&&m<420)return'nidra chaal ley';if(m>=420&&m<570)return'Proxy veyaru';if(m>=990&&m<1140)return'Rest tisko';if(m>=1140&&m<1320)return'Chadukondi 1stuu';if(m>=1320&&m<1380)return'Padukunta annav';return null}
+ if(now.day===0){if(m>=600&&m<750)return['Em undhi le inka',GRAD.sunday];if(m>=780&&m<840)return['sooper tasteuu',GRAD.sunday];if(m>=960&&m<1140)return['ipudu ayina worklu rayi!!',GRAD.sunday];if(m>=1200&&m<1320)return['repu veldhama?',GRAD.sunday];if(m>=570&&m<1320)return['No classes today',GRAD.sunday]}
+ if(m>=1380||m<240)return['Paduko bro',GRAD.paduko];if(m>=240&&m<360)return['Topper lecharu',GRAD.topper];if(m>=360&&m<420)return['nidra chaal ley',GRAD.nidra];if(m>=420&&m<570)return['Proxy veyaru',GRAD.proxy];if(m>=990&&m<1140)return['Rest tisko',GRAD.rest];if(m>=1140&&m<1320)return['Chadukondi 1stuu',GRAD.chadukondi];if(m>=1320&&m<1380)return['Padukunta annav',GRAD.padukunta];return null}
 let view='week',selected=new Date().getDay();
 
 function card(it,cur,i,compact){
@@ -151,7 +152,7 @@ function render(){
   document.getElementById('date').textContent=now.date;
   document.getElementById('clock').textContent=now.time;
   const cur=stateOf(now.day,now),items=DAYS[now.day].items;
-  const status=cur>=0?'Now · '+items[cur].sub:(leisureLine(now)||(items.length?'Classes over':'No classes today'));
+  const ll=cur>=0?null:leisureLine(now);const status=cur>=0?'Now · '+items[cur].sub:(ll?ll[0]:(items.length?'Classes over':'No classes today'));const statusBg=ll?ll[1]:'';
   document.getElementById('stats').innerHTML=
     '<div class="stat"><div class="k">Today</div><div class="v">'+DAYS[now.day].name+'</div><div class="s">'+items.length+' classes</div></div>'+
     '<div class="stat"><div class="k">Status</div><div class="v">'+status+'</div><div class="s">as of '+now.time+'</div></div>';
