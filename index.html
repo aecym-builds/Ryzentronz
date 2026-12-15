@@ -20,7 +20,7 @@
   .brand{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
   .date{font-size:11px;color:var(--dim);margin-top:2px}
   .clock{font-size:38px;font-weight:800;letter-spacing:-.04em;margin-top:8px;line-height:1}
-  .egg{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+  .head-right{display:flex;align-items:flex-start;gap:10px}.brainwash{width:92px;height:92px;object-fit:cover;border-radius:20px;border:1px solid rgba(255,255,255,.18)}.egg{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
        background:rgba(255,255,255,.06);font-size:16px;cursor:pointer;opacity:.7}
 
   .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
@@ -34,8 +34,8 @@
        font-size:12px;font-weight:700;cursor:pointer}
   .toggle button.on{background:#B8329B;color:#fff}
 
-  .days{display:flex;gap:8px;margin:16px 0 22px;overflow-x:auto;padding-bottom:4px}
-  .day-btn{flex:1;min-width:44px;border:1px solid #2A2A34;background:var(--card);color:var(--dim);
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 22px}
+  .day-btn{min-width:0;border:1px solid #2A2A34;background:var(--card);color:var(--dim);
        border-radius:14px;padding:10px 0;font-size:13px;font-weight:800;cursor:pointer}
   .day-btn.on{background:linear-gradient(135deg,#B8329B,#F0544F);color:#fff;border-color:transparent}
   .day-btn.today:not(.on){border-color:#B8329B;color:#F3B8E6}
@@ -66,11 +66,11 @@
   .subject.big{font-size:20px}
 
   /* week */
-  .week{display:grid;grid-template-columns:repeat(7,minmax(148px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+  .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding-bottom:8px}
   .col h3{font-size:10px;letter-spacing:.12em;color:var(--dim);margin:0 0 8px;text-align:center}
   .col h3.today{color:#F3B8E6}
-  .col .card{margin-bottom:8px;padding:10px 11px;border-radius:16px;min-height:0}
-  .col .subject{font-size:11px}.col .teacher{font-size:8.5px}
+  .col{min-width:0}.col .card{margin-bottom:6px;padding:8px;border-radius:14px;min-height:0}
+  .col .subject{font-size:10px}.col .teacher{font-size:8px}.col .time{font-size:8px;color:rgba(255,255,255,.75);margin-top:2px}
   .empty{font-size:11px;color:var(--dim);text-align:center;padding:20px 0}
 
   #eggModal{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center}
@@ -88,7 +88,7 @@
       <div class="date" id="date">—</div>
       <div class="clock" id="clock">—</div>
     </div>
-    <button class="egg" onclick="openEgg()" title="Surprise">🥚</button>
+    <div class="head-right"><video class="brainwash" src="brainwash.mp4" autoplay muted loop playsinline preload="auto"></video><button class="egg" onclick="openEgg()" title="Surprise">🥚</button></div>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -124,11 +124,14 @@ function nowInfo(){const d=new Date();return{day:d.getDay(),min:d.getHours()*60+
  date:d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'}),
  time:String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}}
 function stateOf(day,now){const it=DAYS[day].items;let cur=-1;it.forEach((x,i)=>{if(day===now.day&&now.min>=x.s&&now.min<x.e)cur=i});return cur}
+function leisureLine(now){const m=now.min;
+ if(now.day===0){if(m>=600&&m<750)return'Em undhi le inka';if(m>=780&&m<840)return'sooper tasteuu';if(m>=960&&m<1140)return'ipudu ayina worklu rayi!!';if(m>=1200&&m<1320)return'repu veldhama?';if(m>=570&&m<1320)return'No classes today'}
+ if(m>=1380||m<240)return'Paduko bro';if(m>=240&&m<360)return'Topper lecharu';if(m>=360&&m<420)return'nidra chaal ley';if(m>=420&&m<570)return'Proxy veyaru';if(m>=990&&m<1140)return'Rest tisko';if(m>=1140&&m<1320)return'Chadukondi 1stuu';if(m>=1320&&m<1380)return'Padukunta annav';return null}
 let view='week',selected=new Date().getDay();
 
 function card(it,cur,i,compact){
   const cls=['card',colorOf(it)];
-  const body='<div class="row1"><div class="subject">'+it.sub+'</div>'+
+  const body='<div class="row1"><div class="subject">'+it.sub+'</div>'+(compact?'<div class="time">'+it.short+'</div>':'')+
     (it.t?'<div class="teacher">'+it.t+'</div>':'')+(i===cur?'<div class="tag">NOW</div>':'')+'</div>';
   return '<div class="'+cls.join(' ')+'"><div class="grad"></div>'+body+'</div>';
 }
@@ -148,7 +151,7 @@ function render(){
   document.getElementById('date').textContent=now.date;
   document.getElementById('clock').textContent=now.time;
   const cur=stateOf(now.day,now),items=DAYS[now.day].items;
-  const status=cur>=0?'Now · '+items[cur].sub:(items.length?'Classes over':'No classes today');
+  const status=cur>=0?'Now · '+items[cur].sub:(leisureLine(now)||(items.length?'Classes over':'No classes today'));
   document.getElementById('stats').innerHTML=
     '<div class="stat"><div class="k">Today</div><div class="v">'+DAYS[now.day].name+'</div><div class="s">'+items.length+' classes</div></div>'+
     '<div class="stat"><div class="k">Status</div><div class="v">'+status+'</div><div class="s">as of '+now.time+'</div></div>';
@@ -175,6 +178,7 @@ function openEgg(){const m=document.createElement('div');m.id='eggModal';
   document.body.appendChild(m);const v=m.querySelector('video');if(v)v.play().catch(()=>{})}
 function closeEgg(){const m=document.getElementById('eggModal');if(m)m.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEgg()});
+document.addEventListener('visibilitychange',()=>{const v=document.querySelector('.brainwash');if(!v)return;if(document.hidden)v.pause();else v.play().catch(()=>{})});
 render();
 </script>
 </body>

@@ -30,7 +30,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        if (web != null) web.onPause();
+        super.onPause();
+    }
+
+    @Override
     protected void onResume() {
+        if (web != null) web.onResume();
         super.onResume();
         if (web != null) web.loadUrl("javascript:render()");
     }
