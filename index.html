@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0E0E12">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ryzentronz">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/pwa-192.png">
 <title>Ryzentronz</title>
 <style>
   :root{
@@ -189,6 +197,9 @@ document.addEventListener('visibilitychange',()=>{const v=document.querySelector
 function dismissTip(){try{localStorage.setItem('widgetTipSeen','1')}catch(e){}document.getElementById('widgetTip').style.display='none'}
 try{if(!localStorage.getItem('widgetTipSeen'))document.getElementById('widgetTip').style.display='block'}catch(e){}
 render();
+if(location.protocol.startsWith('http')&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
