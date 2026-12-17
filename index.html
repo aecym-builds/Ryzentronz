@@ -114,10 +114,6 @@
 .helio{font-family:Georgia,"Times New Roman",serif;font-size:21px;letter-spacing:.34em;color:#FFF3D6;text-shadow:0 0 6px #FF6A00,0 0 18px #E63B00;margin-bottom:8px}
 .brand{transition:color .4s}
 #starBtn{background:#000!important;font-size:22px;color:#E8E8F0;text-shadow:0 0 8px #fff}
-#tutorial{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:24px}
-#tutorial .card{background:#14141c;border:1px solid #333;border-radius:24px;padding:26px;max-width:360px;color:#fff}
-#tutorial h2{margin:0 0 14px;font-size:21px}#tutorial p{font-size:14px;line-height:1.65;color:#C9C9D6}
-#tutorial button{border:0;background:#B8329B;color:#fff;font-weight:800;padding:12px 22px;border-radius:14px;cursor:pointer;margin-top:10px}
 #entry{position:fixed;inset:0;z-index:300;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #entry img{width:min(78vw,420px);mix-blend-mode:screen;animation:starIn 2s cubic-bezier(.2,.9,.25,1) forwards}
 #entry .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);transform:translateX(-120%);animation:shine .7s .55s ease forwards;pointer-events:none}
@@ -184,13 +180,8 @@ body{padding-bottom:96px!important}
   <div style="text-align:center;font-size:11px;color:var(--dim);margin-top:6px">issues/ideas unte text me 😉</div>
 </div>
 
-<div id="tutorial"><div class="card"><h2>Welcome ra</h2>
-<p>★ Star tap chesthe reminders — time set chey, notification vastundi.<br>
-Day tap chesthe aa roju classes.<br>
-</p>
-<button id="tutOk">Sare, start</button></div></div>
 <div id="loginOverlay"><div class="login-card">
-<h2>Ryzentronz Tester</h2><p>Who are you, doctor?</p>
+<h2>Welcome Ryzentronian</h2><p>Who are you, doctor?</p>
 <input id="loginName" type="text" placeholder="Enter your name" list="nameList" autocomplete="off">
 <datalist id="nameList"></datalist>
 <div class="login-lab">Choose your batch</div>
@@ -528,6 +519,7 @@ async function checkUpdate(){
  }
 }
 document.getElementById('dlBtn').onclick=()=>checkUpdate();
+(function(){try{if(localStorage.getItem('ryz_pinged'))return;localStorage.setItem('ryz_pinged','1');var i=new Image();i.src='https://hits.seeyoufarm.com/api/count/incr/?url='+encodeURIComponent('https://github.com/aecym-builds/Ryzentronz')}catch(e){}})();
 render();
 if(location.protocol.startsWith('http')&&'serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -544,15 +536,6 @@ e.addEventListener('click',finish);
 setTimeout(finish,2000);          // animation always completes
 var o=document.getElementById('loginOverlay');
 if(o&&getComputedStyle(o).display==='none'&&!localStorage.getItem('ryz_tester_user'))o.dataset.pending='1';
-})();</script>
-<script>(function(){var t=document.getElementById('tutorial');
-function show(){t.style.display='flex'}
-document.getElementById('tutOk').onclick=function(){t.style.display='none';try{localStorage.setItem('ryz_tutorial_seen','1')}catch(e){}};
-var seen=false;try{seen=!!localStorage.getItem('ryz_tutorial_seen')}catch(e){}
-if(!seen&&localStorage.getItem('ryz_tester_user'))setTimeout(show,2150);
-var sb=document.querySelector('#bottomNav button[data-nav=rem]')||document.getElementById('starBtn'),timer;
-sb.addEventListener('touchstart',function(){timer=setTimeout(show,650)});
-sb.addEventListener('touchend',function(){clearTimeout(timer)});
 })();</script>
 <nav id="bottomNav">
 <span id="navThumb"></span>
