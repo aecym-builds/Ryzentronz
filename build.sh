@@ -39,7 +39,9 @@ javac -source 8 -target 8 -classpath "${JAR}" -d "${BUILD}/classes" \
   "${BUILD}/gen/com/example/classtimetable/R.java" \
   "${ROOT}/src/com/example/classtimetable/Schedule.java" \
   "${ROOT}/src/com/example/classtimetable/ClassWidget.java" \
-  "${ROOT}/src/com/example/classtimetable/MainActivity.java" 2>/dev/null
+  "${ROOT}/src/com/example/classtimetable/MainActivity.java" \
+  "${ROOT}/src/com/example/classtimetable/ReminderReceiver.java" \
+  "${ROOT}/src/com/example/classtimetable/BootReceiver.java" 2>/dev/null
 
 "${BT}/d8" --lib "${JAR}" --min-api 21 --output "${BUILD}/dex" \
   $(find "${BUILD}/classes" -name '*.class')

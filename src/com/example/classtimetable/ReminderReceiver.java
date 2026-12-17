@@ -1,0 +1,82 @@
+package com.example.classtimetable;
+
+import android.app.AlarmManager;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Build;
+
+public class ReminderReceiver extends BroadcastReceiver {
+    static final String CHANNEL = "reminders";
+    static final String EXTRA_TITLE = "title";
+
+    static PendingIntent pending(Context ctx, int id, String title) {
+        Intent i = new Intent(ctx, ReminderReceiver.class);
+        i.putExtra("id", id);
+        i.putExtra(EXTRA_TITLE, title);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getBroadcast(ctx, id, i, flags);
+    }
+
+    static void schedule(Context ctx, int id, String title, long atMs) {
+        if (atMs <= System.currentTimeMillis()) return;
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent pi = pending(ctx, id, title);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+            } else {
+                am.set(AlarmManager.RTC_WAKEUP, atMs, pi);
+            }
+        } catch (SecurityException e) {
+            // Exact-alarm permission denied: fall back to inexact, never crash.
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+                } else {
+                    am.set(AlarmManager.RTC_WAKEUP, atMs, pi);
+                }
+            } catch (Exception ignored) {}
+        }
+    }
+
+    static void cancel(Context ctx, int id) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.cancel(pending(ctx, id, ""));
+    }
+
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        int id = intent.getIntExtra("id", 1);
+        String title = intent.getStringExtra(EXTRA_TITLE);
+        if (title == null || title.isEmpty()) title = "Reminder";
+        NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_HIGH));
+            b = new Notification.Builder(context, CHANNEL);
+        } else {
+            b = new Notification.Builder(context);
+        }
+        Intent open = new Intent(context, MainActivity.class);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+        PendingIntent pi = PendingIntent.getActivity(context, 0, open, flags);
+        Notification n = b.setSmallIcon(R.drawable.app_icon)
+                .setContentTitle("Ryzentronz Reminder")
+                .setContentText(title)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build();
+        nm.notify(id, n);
+    }
+}
