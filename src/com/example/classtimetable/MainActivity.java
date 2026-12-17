@@ -217,6 +217,17 @@ public class MainActivity extends Activity {
                 });
             } catch (Exception ignored) {}
         }
+
+        /** Manual update-check notification (download-symbol tap): newer version -> notification whose tap downloads the APK. */
+        @JavascriptInterface
+        public void notifyUpdate(String version, String url) {
+            try {
+                final MainActivity a = MainActivity.this; final String fu = url;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() { a.showUpdateNotification(fu); }
+                });
+            } catch (Exception ignored) {}
+        }
     }
 
     @Override

@@ -131,8 +131,6 @@
 #remPanel{position:fixed;left:12px;right:12px;bottom:12px;z-index:150;background:rgba(18,18,26,.97);border:1px solid #333;border-radius:22px;padding:16px;display:none;max-height:72vh;overflow:auto}
 #remPanel input{background:#0E0E12;color:#fff;border:1px solid #3a3a48;border-radius:10px;padding:9px;font-size:13px}
 
-#testerBar{display:none!important}
-#testerBar:not(.collapsed)>*:first-child{margin-bottom:10px}
 
 .week{grid-template-columns:1fr!important;grid-auto-flow:row!important;overflow:visible!important;scroll-snap-type:none!important}
 .col{min-width:0}
@@ -168,19 +166,11 @@ body{padding-bottom:96px!important}
       <div id="batchTag"></div>
       
     </div>
-    <div class="head-right"><button class="egg star-btn" id="starBtn" title="Reminders" style="display:none;padding:0;overflow:hidden;background:#000"><img src="data:image/jpeg;base64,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" alt="R" style="width:34px;height:34px;display:block"></button><div class="brainwash-wrap"><img class="brainwash-poster" src="brainwash_poster.jpg" alt=""><video class="brainwash" src="brainwash.mp4" poster="brainwash_poster.jpg" autoplay muted loop playsinline preload="auto"></video></div><button class="egg" id="switchBtn" title="Switch user" style="display:none">⇄</button></div>
+    <div class="head-right"><button class="egg star-btn" id="starBtn" title="Reminders" style="display:none;padding:0;overflow:hidden;background:#000"><img src="data:image/jpeg;base64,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" alt="R" style="width:34px;height:34px;display:block"></button><div class="brainwash-wrap"><img class="brainwash-poster" src="brainwash_poster.jpg" alt=""><video class="brainwash" src="brainwash.mp4" poster="brainwash_poster.jpg" autoplay muted loop playsinline preload="auto"></video></div><button class="egg" id="dlBtn" title="Check for updates" style="font-weight:900;color:#7DD3FC">⬇</button><button class="egg" id="switchBtn" title="Switch user" style="display:none">⇄</button></div>
   </div>
 
-  <div id="testerBar" class="collapsed" style="background:#1C1C22;border:1px solid #333;border-radius:16px;padding:10px 12px;margin-top:14px">
-<div style="font-size:10px;letter-spacing:.1em;color:#F3B8E6;font-weight:800">TESTER MODE — PUBLIC APP UNCHANGED<button id="testerToggle" style="float:right;background:none;border:0;color:#F3B8E6;font-size:14px;cursor:pointer;line-height:1">▸</button></div>
-<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
-<label style="font-size:11px;color:#8E8E9C;display:flex;flex-direction:column;gap:5px">Date<input type="date" id="testDate" min="2026-12-17" max="2027-12-31" style="background:#0E0E12;color:#fff;border:1px solid #333;border-radius:10px;padding:8px;font-size:13px"></label>
-<label style="font-size:11px;color:#8E8E9C;display:flex;flex-direction:column;gap:5px">Time <span id="testTimeLbl" style="color:#fff;font-weight:700"></span><input type="range" id="testTime" min="0" max="1439" style="width:180px;accent-color:#F0544F"></label>
-<button id="testToday" style="border:0;background:#B8329B;color:#fff;font-weight:800;font-size:12px;padding:9px 14px;border-radius:12px;cursor:pointer">↺ Today</button>
-</div>
-<div id="festPicker" style="display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px"></div>
-</div>
-<div id="festBanner" style="display:none;border-radius:20px;padding:14px 16px;text-align:center;margin-top:12px"><div id="festMsg" style="font-size:19px;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.4)"></div><div id="festSub" style="font-size:11px;opacity:.92;margin-top:3px"></div></div>
+  <div id="festBanner" style="display:none;border-radius:20px;padding:14px 16px;text-align:center;margin-top:12px"><div id="festMsg" style="font-size:19px;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.4)"></div><div id="festSub" style="font-size:11px;opacity:.92;margin-top:3px"></div></div>
+  <div id="updBanner" style="display:none;border-radius:16px;padding:12px 14px;margin-top:10px;background:#1C1C22;border:1px solid #2E4A6B;font-size:12px;align-items:center;gap:10px"><span id="updMsg" style="flex:1"></span><a id="updLink" href="#" style="color:#7DD3FC;font-weight:800;text-decoration:none">Download APK</a></div>
   <div class="stats" id="stats"></div>
 
   <div class="toggle">
@@ -271,9 +261,8 @@ let currentUser=loadUser();
 const FV={'Christmas':'christmas','New Year':'newyear','Bhogi':'bhogi','Sankranti':'sankranti','Kanuma':'kanuma','Republic Day':'republic','Maha Shivaratri':'shivaratri','Eid al-Fitr':'eid','Holi':'holi','Good Friday':'goodfriday','Ugadi':'ugadi','Sri Rama Navami':'ramnavami','Hanuman Jayanti':'hanuman','Bakrid':'bakrid','Bonalu':'bonalu','Varalakshmi Vratham':'varalakshmi','Independence Day':'independence','Raksha Bandhan':'rakhi','Krishna Janmashtami':'janmashtami','Vinayaka Chavithi':'vinayaka','Bathukamma':'bathukamma','Dussehra':'dussehra','Diwali':'diwali'};
 function festivalFor(ds){return FEST.find(f=>ds>=f.s&&ds<=(f.en||f.s))||null}
 function playFest(fv){fv.muted=true;const p=fv.play();if(p)p.catch(()=>{const h=()=>fv.play().catch(()=>{});fv.addEventListener('canplay',h,{once:true})})}
-let testDate=null,testMin=null;
-function nowInfo(){const real=new Date();const d=testDate?new Date(testDate):real;
- const mins=testMin!=null?testMin:(real.getHours()*60+real.getMinutes());
+function nowInfo(){const d=new Date();
+ const mins=d.getHours()*60+d.getMinutes();
  const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  return{day:d.getDay(),min:mins,_ds:ds,
  date:d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'}),
@@ -475,22 +464,7 @@ function closeEgg(){const m=document.getElementById('eggModal');if(m)m.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEgg()});
 document.addEventListener('visibilitychange',()=>{const v=document.querySelector('.brainwash');if(!v)return;if(document.hidden)v.pause();else v.play().catch(()=>{})});
 (()=>{const v=document.querySelector('.brainwash');if(!v)return;const show=()=>v.classList.add('ready');v.addEventListener('playing',show);v.addEventListener('canplay',show);if(v.readyState>=3)show();v.play().catch(()=>{})})();
-/* Tester controls: date+time override and festival jump picker. */
-(()=>{const td=document.getElementById('testDate'),tt=document.getElementById('testTime'),tl=document.getElementById('testTimeLbl');
- const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
- const lbl=()=>{tl.textContent=String(Math.floor(tt.value/60)).padStart(2,'0')+':'+String(tt.value%60).padStart(2,'0')};
- const fp=document.getElementById('festPicker');
- FEST.forEach(f=>{const b=document.createElement('button');b.textContent=f.e+' '+f.n;
-  b.style.cssText='flex:0 0 auto;border:1px solid rgba(255,255,255,.25);color:#fff;font-weight:700;font-size:11px;padding:7px 10px;border-radius:20px;cursor:pointer;background:'+f.g;
-  b.onclick=()=>{testDate=new Date(f.s+'T00:00:00');testMin=570;td.value=f.s;tt.value=570;lbl();selected=testDate.getDay();render()};
-  fp.appendChild(b)});
- td.value=iso(new Date());tt.value=new Date().getHours()*60+new Date().getMinutes();lbl();
- td.onchange=()=>{if(td.value){testDate=new Date(td.value+'T00:00:00');render()}};
- tt.oninput=()=>{testMin=+tt.value;if(!testDate)testDate=new Date();lbl();render()};
-  document.getElementById('testerToggle').onclick=function(){const b=document.getElementById('testerBar');b.classList.toggle('collapsed');this.textContent=b.classList.contains('collapsed')?'▸':'▾'};
- document.getElementById('testToday').onclick=()=>{testDate=null;testMin=null;td.value=iso(new Date());tt.value=new Date().getHours()*60+new Date().getMinutes();lbl();render()};
-})();
-/* Login (tester): name + batch, remembered on device. */
+/* Login:: name + batch, remembered on device. */
 (()=>{const ov=document.getElementById('loginOverlay'),inp=document.getElementById('loginName'),btn=document.getElementById('loginBtn'),dl=document.getElementById('nameList');
  ROSTER.forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o)});
  let batch=null;
@@ -532,6 +506,28 @@ document.getElementById('remClose').onclick=()=>{document.getElementById('remPan
 document.getElementById('starBtn').onclick=()=>{const p=document.getElementById('remPanel');p.style.display=p.style.display==='block'?'none':'block';drawRems()};
 drawRems();
 if(window.AndroidReminders){loadRems().forEach(r=>{if(!r.done){const at=new Date(r.date+'T'+r.time+':00').getTime();if(at>Date.now())AndroidReminders.schedule(r.id,r.text,at)}})}
+/* Update check (manual, via download symbol): newer -> banner + native notification; none -> exact maker line. */
+const CUR_VER='2.1';
+function verGt(a,b){const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x>y}return false}
+async function checkUpdate(){
+ const b=document.getElementById('updBanner'),m=document.getElementById('updMsg'),l=document.getElementById('updLink');
+ try{
+  const r=await fetch('https://api.github.com/repos/aecym-builds/Ryzentronz/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+  const j=await r.json();const tag=(j.tag_name||'').replace(/^v/,'');
+  const asset=(j.assets||[]).find(a=>String(a.name||'').endsWith('.apk'));
+  if(tag&&asset&&verGt(tag,CUR_VER)){
+   m.textContent='New version '+j.tag_name+' available';
+   l.href=asset.browser_download_url;l.style.display='';
+   b.style.display='flex';
+   if(window.AndroidReminders&&AndroidReminders.notifyUpdate)AndroidReminders.notifyUpdate(j.tag_name,asset.browser_download_url);
+  }else{
+   m.textContent='Nenu inka bunk kotaledhu';l.style.display='none';b.style.display='flex';
+  }
+ }catch(e){
+  m.textContent='Nenu inka bunk kotaledhu';l.style.display='none';b.style.display='flex';
+ }
+}
+document.getElementById('dlBtn').onclick=()=>checkUpdate();
 render();
 if(location.protocol.startsWith('http')&&'serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -573,7 +569,7 @@ var k=b.dataset.nav;
 if(k==='day'){var d=document.getElementById('btnDay');if(d)d.click()}
 if(k==='week'){var w=document.getElementById('btnWeek');if(w)w.click();window.scrollTo({top:document.body.scrollHeight/3,behavior:'smooth'})}
 if(k==='rem'){if(window.AndroidReminders&&AndroidReminders.requestPermission)AndroidReminders.requestPermission();var s=document.getElementById('starBtn');if(s)s.click()}
-if(k==='set'){var t=document.getElementById('testerBar');if(t)t.scrollIntoView({behavior:'smooth'})}}
+}
 moveThumb(nav.querySelector('button.on'));
 window.addEventListener('resize',function(){moveThumb(nav.querySelector('button.on'))});
 nav.addEventListener('click',function(e){var b=e.target.closest('button');if(b)activate(b)});
