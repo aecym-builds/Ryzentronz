@@ -160,6 +160,9 @@ body{padding-bottom:96px!important}
 body{padding-bottom:122px!important}
 
 #bottomNav{touch-action:none}
+
+#bottomNav,#bottomNav *{touch-action:none}
+#navThumb.dragging{transform:translate(-50%,-50%) scale(1.08)}
 </style>
 </head>
 <body>
@@ -593,19 +596,38 @@ function navCenterX(b){return b.offsetLeft+b.offsetWidth/2}
 nav.addEventListener('pointerdown',function(e){pid=e.pointerId;sx=e.clientX;drag=false;try{nav.setPointerCapture(pid)}catch(err){}});
 nav.addEventListener('pointermove',function(e){if(pid===null||e.pointerId!==pid)return;
  var x=e.clientX;
- if(!drag&&Math.abs(x-sx)>6){drag=true;if(th)th.style.transition='none';}
+ if(!drag&&Math.abs(x-sx)>4){drag=true;if(th){th.style.transition='none';th.classList.add('dragging')}}
  if(drag&&th){var r=nav.getBoundingClientRect();
   var min=navCenterX(btns[0]),max=navCenterX(btns[btns.length-1]);
   th.style.left=Math.max(min,Math.min(max,x-r.left))+'px'}});
 function endDrag(e){
  if(pid===null||(e&&e.pointerId!==undefined&&e.pointerId!==pid))return;
- pid=null;if(!drag)return;drag=false;window.__navDragUntil=Date.now()+400;
+ pid=null;if(!drag)return;drag=false;if(th)th.classList.remove('dragging');window.__navDragUntil=Date.now()+400;
  if(th)th.style.transition='';
  var x=parseFloat(th?th.style.left:0)||0,best=btns[0],bd=1e9;
  btns.forEach(function(b){var d=Math.abs(navCenterX(b)-x);if(d<bd){bd=d;best=b}});
  activate(best);}
 nav.addEventListener('pointerup',endDrag);
 nav.addEventListener('pointercancel',endDrag);
+function snapThumb(){
+ if(th)th.style.transition='';
+ var x=parseFloat(th?th.style.left:0)||0,best=btns[0],bd=1e9;
+ btns.forEach(function(b){var d=Math.abs(navCenterX(b)-x);if(d<bd){bd=d;best=b}});
+ window.__navDragUntil=Date.now()+400;
+ activate(best);}
+nav.addEventListener('touchstart',function(e){if(!e.touches[0])return;sx=e.touches[0].clientX;drag=false},{passive:true});
+nav.addEventListener('touchmove',function(e){
+ if(!e.touches[0])return;var x=e.touches[0].clientX;
+ if(!drag&&Math.abs(x-sx)>4){drag=true;if(th){th.style.transition='none';th.classList.add('dragging')}}
+ if(drag&&th){e.preventDefault();var r=nav.getBoundingClientRect();
+  var min=navCenterX(btns[0]),max=navCenterX(btns[btns.length-1]);
+  th.style.left=Math.max(min,Math.min(max,x-r.left))+'px'}},{passive:false});
+nav.addEventListener('touchend',function(){
+ if(!drag)return;drag=false;
+ if(th)th.classList.remove('dragging');
+ if(Date.now()<(window.__navDragUntil||0))return;
+ snapThumb();});
+
 })();</script>
 </body>
 </html>
