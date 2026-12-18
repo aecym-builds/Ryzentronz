@@ -30,23 +30,35 @@ public class ReminderReceiver extends BroadcastReceiver {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         PendingIntent pi = pending(ctx, id, title);
+        boolean scheduled = false;
+        // Primary: alarm-clock alarm — user-set times are exact, Doze-exempt,
+        // and need no SCHEDULE_EXACT_ALARM permission. Never crash if denied.
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && am.canScheduleExactAlarms()) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
-            } else {
-                am.set(AlarmManager.RTC_WAKEUP, atMs, pi);
-            }
-        } catch (SecurityException e) {
-            // Exact-alarm permission denied: fall back to inexact, never crash.
+            Intent show = new Intent(ctx, MainActivity.class);
+            int sflags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) sflags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent showPi = PendingIntent.getActivity(ctx, 0, show, sflags);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(atMs, showPi), pi);
+            scheduled = true;
+        } catch (Exception ignored) {}
+        if (!scheduled) {
             try {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && am.canScheduleExactAlarms()) {
+                    am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
                 } else {
                     am.set(AlarmManager.RTC_WAKEUP, atMs, pi);
                 }
-            } catch (Exception ignored) {}
+            } catch (SecurityException e) {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+                    } else {
+                        am.set(AlarmManager.RTC_WAKEUP, atMs, pi);
+                    }
+                } catch (Exception ignored) {}
+            }
         }
     }
 

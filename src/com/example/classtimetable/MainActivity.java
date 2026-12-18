@@ -17,6 +17,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -310,6 +311,38 @@ public class MainActivity extends Activity {
                 install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 startActivity(install);
                 DownloadCompleteReceiver.clearPending(MainActivity.this);
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public boolean notifGranted() {
+            try {
+                return Build.VERSION.SDK_INT < 33
+                        || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+            } catch (Exception ignored) { return true; }
+        }
+
+        @JavascriptInterface
+        public boolean exactGranted() {
+            try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true;
+                android.app.AlarmManager am = (android.app.AlarmManager) getSystemService(ALARM_SERVICE);
+                return am != null && am.canScheduleExactAlarms();
+            } catch (Exception ignored) { return false; }
+        }
+
+        @JavascriptInterface
+        public void openExactSettings() {
+            try {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    Uri.parse("package:" + getPackageName()));
+                            startActivity(i);
+                        } catch (Exception ignored) {}
+                    }
+                });
             } catch (Exception ignored) {}
         }
 
