@@ -77,7 +77,6 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new RemindersBridge(), "AndroidReminders");
         web.loadUrl("file:///android_asset/index.html");
-        checkForUpdate();
     }
 
     private void requestNotificationPermission() {

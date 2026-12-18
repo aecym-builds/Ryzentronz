@@ -103,8 +103,8 @@ public final class Schedule {
     /** Daily custom slots, Mon–Sat only (widget only). */
     public static Leisure custom(int day, int m) {
         if (day == Calendar.SUNDAY) return null;
-        if (m >= 690 && m < 704) return new Leisure("పాణి పీలో", "neutral");
-        if (m >= 765 && m < 808) return new Leisure("dieting aa??", "neutral");
+        if (m >= 690 && m < 704) return new Leisure("dehydrated?", "neutral");
+        if (m >= 765 && m < 809) return new Leisure("dieting aa?", "neutral");
         return null;
     }
 
@@ -112,7 +112,7 @@ public final class Schedule {
     public static Leisure leisure(int m) {
         if (m>=1380 || m<240) return new Leisure("Paduko bro","paduko");
         if (m>=240 && m<360) return new Leisure("Topper lecharu","topper");
-        if (m>=360 && m<420) return new Leisure("nidra chaal ley","nidra");
+        if (m>=360 && m<420) return new Leisure("nidra poyindi chaalu","nidra");
         if (m>=420 && m<570) return new Leisure("Proxy veyaru","proxy");
         if (m>=990 && m<1140) return new Leisure("Rest tisko","rest");
         if (m>=1140 && m<1320) return new Leisure("Chadukondi 1stuu","chadukondi");
@@ -129,7 +129,7 @@ public final class Schedule {
             for (ClassItem c : forDay(day)) { b.add(c.start); b.add(c.end); }
             int[] L = {240, 360, 420, 570, 990, 1140, 1320, 1380};
             for (int x : L) b.add(x);
-            b.add(690); b.add(704); b.add(765); b.add(808);
+            b.add(690); b.add(704); b.add(765); b.add(809);
         }
         int best = Integer.MAX_VALUE;
         for (int x : b) if (x > m && x < best) best = x;
