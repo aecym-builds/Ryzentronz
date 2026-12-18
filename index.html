@@ -158,6 +158,8 @@ body{padding-bottom:96px!important}
 #bottomNav button.on{color:#fff;justify-content:center}
 #bottomNav button.on::before{content:"";position:absolute;left:50%;top:5px;width:68px;height:68px;margin-left:-34px;border-radius:50%;background:#000;border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 26px rgba(0,0,0,.55);z-index:-1}
 body{padding-bottom:122px!important}
+
+#bottomNav{touch-action:none}
 </style>
 </head>
 <body>
@@ -585,17 +587,25 @@ if(k==='rem'){if(window.AndroidReminders&&AndroidReminders.requestPermission)And
 }
 moveThumb(nav.querySelector('button.on'));
 window.addEventListener('resize',function(){moveThumb(nav.querySelector('button.on'))});
-nav.addEventListener('click',function(e){var b=e.target.closest('button');if(b)activate(b)});
-var sx=0,drag=false;
-nav.addEventListener('touchstart',function(e){if(!e.touches[0])return;sx=e.touches[0].clientX;drag=false},{passive:true});
-nav.addEventListener('touchmove',function(e){if(!e.touches[0]||!th)return;
-var x=e.touches[0].clientX;if(!drag&&Math.abs(x-sx)>8){drag=true;th.style.transition='none'}
-if(drag){var r=nav.getBoundingClientRect(),min=btns[0].offsetLeft+btns[0].offsetWidth/2,max=btns[btns.length-1].offsetLeft+btns[btns.length-1].offsetWidth/2;
-th.style.left=Math.max(min,Math.min(max,x-r.left))+'px'}},{passive:true});
-nav.addEventListener('touchend',function(e){if(!drag)return;drag=false;th.style.transition='';
-var x=parseFloat(th.style.left)||0,best=btns[0],bd=1e9;
-btns.forEach(function(b){var d=Math.abs((b.offsetLeft+b.offsetWidth/2)-x);if(d<bd){bd=d;best=b}});
-activate(best)});
+nav.addEventListener('click',function(e){if(Date.now()<(window.__navDragUntil||0))return;var b=e.target.closest('button');if(b)activate(b)});
+var sx=0,drag=false,pid=null;
+function navCenterX(b){return b.offsetLeft+b.offsetWidth/2}
+nav.addEventListener('pointerdown',function(e){pid=e.pointerId;sx=e.clientX;drag=false;try{nav.setPointerCapture(pid)}catch(err){}});
+nav.addEventListener('pointermove',function(e){if(pid===null||e.pointerId!==pid)return;
+ var x=e.clientX;
+ if(!drag&&Math.abs(x-sx)>6){drag=true;if(th)th.style.transition='none';}
+ if(drag&&th){var r=nav.getBoundingClientRect();
+  var min=navCenterX(btns[0]),max=navCenterX(btns[btns.length-1]);
+  th.style.left=Math.max(min,Math.min(max,x-r.left))+'px'}});
+function endDrag(e){
+ if(pid===null||(e&&e.pointerId!==undefined&&e.pointerId!==pid))return;
+ pid=null;if(!drag)return;drag=false;window.__navDragUntil=Date.now()+400;
+ if(th)th.style.transition='';
+ var x=parseFloat(th?th.style.left:0)||0,best=btns[0],bd=1e9;
+ btns.forEach(function(b){var d=Math.abs(navCenterX(b)-x);if(d<bd){bd=d;best=b}});
+ activate(best);}
+nav.addEventListener('pointerup',endDrag);
+nav.addEventListener('pointercancel',endDrag);
 })();</script>
 </body>
 </html>
