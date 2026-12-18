@@ -2,6 +2,8 @@ package com.example.classtimetable;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DownloadManager;
+import android.os.Environment;
 import android.app.AlertDialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -63,16 +65,25 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) {}
+                    return true;
+                }
                 return !url.startsWith("file:///android_asset/");
             }
         });
         web.addJavascriptInterface(new RemindersBridge(), "AndroidReminders");
         web.loadUrl("file:///android_asset/index.html");
-        requestNotificationPermission();
         checkForUpdate();
     }
 
     private void requestNotificationPermission() {
+        // Asked once, on first resume after install (visible, not behind the splash).
+        try {
+            android.content.SharedPreferences pr = getSharedPreferences("app_prefs", MODE_PRIVATE);
+            if (pr.getBoolean("perm_asked", false)) return;
+            pr.edit().putBoolean("perm_asked", true).apply();
+        } catch (Exception ignored) {}
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -218,6 +229,28 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
+        /** In-app APK download via DownloadManager: saves to Downloads and notifies when done. */
+        @JavascriptInterface
+        public void downloadUpdate(String url) {
+            try {
+                final MainActivity a = MainActivity.this; final String fu = url;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            DownloadManager dm = (DownloadManager) a.getSystemService(DOWNLOAD_SERVICE);
+                            if (dm == null) return;
+                            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(fu));
+                            req.setTitle("Ryzentronz update");
+                            req.setDescription("New version APK");
+                            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Ryzentronz-new.apk");
+                            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                            dm.enqueue(req);
+                        } catch (Exception ignored) {}
+                    }
+                });
+            } catch (Exception ignored) {}
+        }
+
         /** Manual update-check notification (download-symbol tap): newer version -> notification whose tap downloads the APK. */
         @JavascriptInterface
         public void notifyUpdate(String version, String url) {
@@ -240,6 +273,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         if (web != null) web.onResume();
         super.onResume();
+        requestNotificationPermission();
         if (web != null) web.loadUrl("javascript:render()");
     }
 }

@@ -1,0 +1,10 @@
+name = "ryzentronz-ping"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# 1) Create the KV namespace:  wrangler kv namespace create COUNTS
+# 2) Paste its id below, then:  wrangler deploy
+# 3) Set EP in index.html to your worker URL + "/ping"
+[[kv_namespaces]]
+binding = "COUNTS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
