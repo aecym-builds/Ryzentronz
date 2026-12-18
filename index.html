@@ -496,7 +496,7 @@ document.getElementById('starBtn').onclick=()=>{const p=document.getElementById(
 drawRems();
 if(window.AndroidReminders){loadRems().forEach(r=>{if(!r.done){const at=new Date(r.date+'T'+r.time+':00').getTime();if(at>Date.now())AndroidReminders.schedule(r.id,r.text,at)}})}
 /* Update check (manual, via download symbol): newer -> banner + native notification; none -> exact maker line. */
-const CUR_VER='2.1';
+const CUR_VER='2.3';
 function verGt(a,b){const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x>y}return false}
 async function checkUpdate(){
  const b=document.getElementById('updBanner'),m=document.getElementById('updMsg'),l=document.getElementById('updLink');
