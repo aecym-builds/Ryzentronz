@@ -575,6 +575,8 @@ async function checkUpdate(){
  }
 }
 document.getElementById('dlBtn').onclick=()=>checkUpdate();
+/* iPhone PWA / browser (no Android bridge): the APK update button cannot install anything there, so hide it. Android WebView always has the bridge. */
+if(!window.AndroidReminders){document.getElementById('dlBtn').style.display='none'}
 (function(){try{if(localStorage.getItem('ryz_pinged'))return}catch(e){return}var done=function(){try{localStorage.setItem('ryz_pinged','1')}catch(e){}};var EP='';if(EP){fetch(EP,{method:'POST',keepalive:true}).then(function(r){if(r.ok)done()}).catch(function(){});return}var i=new Image();i.onload=done;i.src='https://hits.seeyoufarm.com/api/count/incr/?url='+encodeURIComponent('https://github.com/aecym-builds/Ryzentronz')})();
 /* Downloaded-update install prompt: if a previous in-app download finished, offer install inside the app. */
 (function(){try{

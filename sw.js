@@ -1,5 +1,5 @@
 /* Ryzentronz service worker: offline app shell, cache-first. */
-const CACHE = 'ryzentronz-v1';
+const CACHE = 'ryzentronz-v3.2';
 const PRECACHE = [
   './',
   'index.html',
