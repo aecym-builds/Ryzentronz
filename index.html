@@ -500,6 +500,7 @@ const CUR_VER='2.3';
 function verGt(a,b){const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x>y}return false}
 async function checkUpdate(){
  const b=document.getElementById('updBanner'),m=document.getElementById('updMsg'),l=document.getElementById('updLink');
+ const hideUpd=function(){clearTimeout(window.__updT);window.__updT=setTimeout(function(){b.style.display='none'},5000)};
  try{
   const r=await fetch('https://api.github.com/repos/aecym-builds/Ryzentronz/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
   const j=await r.json();const tag=(j.tag_name||'').replace(/^v/,'');
@@ -507,13 +508,13 @@ async function checkUpdate(){
   if(tag&&asset&&verGt(tag,CUR_VER)){
    m.textContent='New version '+j.tag_name+' available';
    l.href=asset.browser_download_url;l.style.display='';l.onclick=function(ev){try{if(window.AndroidReminders&&AndroidReminders.downloadUpdate&&AndroidReminders.downloadUpdate(asset.browser_download_url)){ev.preventDefault();return}}catch(e){}};
-   b.style.display='flex';
+   b.style.display='flex';clearTimeout(window.__updT);
    if(window.AndroidReminders&&AndroidReminders.notifyUpdate)AndroidReminders.notifyUpdate(j.tag_name,asset.browser_download_url);
   }else{
-   m.textContent='Nenu inka bunk kotaledhu';l.style.display='none';b.style.display='flex';
+   m.textContent='Nenu inka bunk kotaledhu';l.style.display='none';b.style.display='flex';hideUpd();
   }
  }catch(e){
-  m.textContent='Nenu inka bunk kotaledhu';l.style.display='none';b.style.display='flex';
+  m.textContent='Nenu inka bunk kotaledhu';l.style.display='none';b.style.display='flex';hideUpd();
  }
 }
 document.getElementById('dlBtn').onclick=()=>checkUpdate();
