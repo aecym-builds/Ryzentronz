@@ -346,6 +346,13 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
+        /** Mirror the login batch into native prefs so the widget can show batch clinicals/camp. */
+        @JavascriptInterface
+        public void setBatch(String b) {
+            try { getSharedPreferences("user_prefs", MODE_PRIVATE).edit().putString("batch", b).apply(); }
+            catch (Exception ignored) {}
+        }
+
         /** Manual update-check notification (download-symbol tap): newer version -> notification whose tap downloads the APK. */
         @JavascriptInterface
         public void notifyUpdate(String version, String url) {

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "effectiveFrom": "2026-12-15",
+  "days": {
+    "MONDAY": [
+      {"s": "09:30", "e": "12:45", "sub": "Camp / Clinicals", "t": ""},
+      {"s": "13:30", "e": "14:15", "sub": "Pathology", "t": "Dr. Naik"},
+      {"s": "14:15", "e": "15:00", "sub": "OBG", "t": "Dr. Sahithi"},
+      {"s": "15:00", "e": "15:45", "sub": "Pathology", "t": "Dr. Thiyaga Priya"},
+      {"s": "15:45", "e": "16:30", "sub": "Organon", "t": "Dr. Pradeep"}
+    ],
+    "TUESDAY": [
+      {"s": "09:30", "e": "11:30", "sub": "Clinicals", "t": ""},
+      {"s": "11:45", "e": "12:45", "sub": "Pathology", "t": "Dr. Naik"},
+      {"s": "13:30", "e": "14:15", "sub": "Organon", "t": "Dr. Pradeep"},
+      {"s": "14:15", "e": "15:00", "sub": "POM", "t": "Dr. Priyanka"},
+      {"s": "15:00", "e": "16:30", "sub": "Pathology / FMT Lab", "t": ""}
+    ],
+    "WEDNESDAY": [
+      {"s": "09:30", "e": "10:30", "sub": "OBG", "t": "Dr. Sahithi"},
+      {"s": "10:30", "e": "11:30", "sub": "FMT", "t": "Dr. Veerendranth"},
+      {"s": "11:45", "e": "12:45", "sub": "OBG", "t": "Dr. Sahithi"},
+      {"s": "13:30", "e": "14:15", "sub": "Materia Medica", "t": "Dr. Cithanjali"},
+      {"s": "14:15", "e": "15:00", "sub": "POM", "t": "Dr. Priyanka"},
+      {"s": "15:00", "e": "16:30", "sub": "Pathology / FMT Lab", "t": ""}
+    ],
+    "THURSDAY": [
+      {"s": "09:30", "e": "11:30", "sub": "Clinicals", "t": ""},
+      {"s": "11:45", "e": "12:45", "sub": "FMT", "t": "Dr. Veerendranth T"},
+      {"s": "13:30", "e": "14:15", "sub": "Pathology", "t": "Dr. Naik"},
+      {"s": "14:15", "e": "15:00", "sub": "Organon", "t": "Dr. Rahena"},
+      {"s": "15:00", "e": "15:45", "sub": "Repertory", "t": "Dr. Sreeshamna"},
+      {"s": "15:45", "e": "16:30", "sub": "Materia Medica", "t": "Dr. Cithanjali"}
+    ],
+    "FRIDAY": [
+      {"s": "09:30", "e": "11:30", "sub": "Clinicals", "t": ""},
+      {"s": "11:45", "e": "12:45", "sub": "FMT", "t": "Dr. Veerendranth"},
+      {"s": "13:30", "e": "14:15", "sub": "Materia Medica", "t": "Dr. Jayanthi"},
+      {"s": "14:15", "e": "15:00", "sub": "Organon", "t": "Dr. Pradeep"},
+      {"s": "15:00", "e": "15:45", "sub": "Pathology", "t": "Dr. Naik"},
+      {"s": "15:45", "e": "16:30", "sub": "Materia Medica", "t": "Dr. Cithanjali"}
+    ],
+    "SATURDAY": [
+      {"s": "09:30", "e": "10:30", "sub": "Surgery", "t": "Dr. Suchithra"},
+      {"s": "10:30", "e": "11:30", "sub": "Materia Medica", "t": "Dr. Jayanthi"},
+      {"s": "11:45", "e": "12:45", "sub": "Surgery", "t": "Dr. Suchithra"},
+      {"s": "13:30", "e": "14:15", "sub": "Library", "t": ""},
+      {"s": "14:15", "e": "16:30", "sub": "Seminar", "t": ""}
+    ],
+    "SUNDAY": []
+  },
+  "clinicalRoster": {
+    "2026-12-18": {"A": "Praveen Sir", "B": "Priyanka Mam", "C": "Rahena Mam", "D": "Jayanthi Mam"},
+    "2026-12-21": {"A": "Nagasree Mam", "B": "Jayanthi Mam", "C": "CAMP", "D": "CAMP"},
+    "2026-12-22": {"A": "Sahithi Mam", "B": "Suchitra Mam", "C": "Veerendra Sir", "D": "Priyanka Mam"},
+    "2026-12-28": {"A": "CAMP", "B": "CAMP", "C": "Jayanthi Mam", "D": "Nagasree Mam"},
+    "2026-12-29": {"A": "Priyanka Mam", "B": "Sahithi Mam", "C": "Suchitra Mam", "D": "Veerendra Sir"},
+    "2026-12-31": {"A": "Shamna Mam", "B": "Suchitra Mam", "C": "Rahena Mam", "D": "Sravya Mam"}
+  }
+}

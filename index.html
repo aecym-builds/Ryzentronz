@@ -234,6 +234,38 @@ const DAYS=[
  {name:'FRIDAY',items:[C('09:30','11:30','Clinicals',''),C('11:45','12:45','FMT','Dr. Veerendranth'),C('13:30','14:15','Materia Medica','Dr. Jayanthi'),C('14:15','15:00','Organon','Dr. Pradeep'),C('15:00','15:45','Pathology','Dr. Naik'),C('15:45','16:30','Materia Medica','Dr. Cithanjali')]},
  {name:'SATURDAY',items:[C('09:30','10:30','Surgery','Dr. Suchithra'),C('10:30','11:30','Materia Medica','Dr. Jayanthi'),C('11:45','12:45','Surgery','Dr. Suchithra'),C('13:30','14:15','Library',''),C('14:15','16:30','Seminar','')]}
 ];
+let CLINIC_ROSTER={'2026-12-18':{A:'Praveen Sir',B:'Priyanka Mam',C:'Rahena Mam',D:'Jayanthi Mam'},'2026-12-21':{A:'Nagasree Mam',B:'Jayanthi Mam',C:'CAMP',D:'CAMP'},'2026-12-22':{A:'Sahithi Mam',B:'Suchitra Mam',C:'Veerendra Sir',D:'Priyanka Mam'},'2026-12-28':{A:'CAMP',B:'CAMP',C:'Jayanthi Mam',D:'Nagasree Mam'},'2026-12-29':{A:'Priyanka Mam',B:'Sahithi Mam',C:'Suchitra Mam',D:'Veerendra Sir'},'2026-12-31':{A:'Shamna Mam',B:'Suchitra Mam',C:'Rahena Mam',D:'Sravya Mam'}};
+function applyRoster(items, ds){
+ const ros=CLINIC_ROSTER[ds]; let batch=null; try{const u=(typeof currentUser!=='undefined'&&currentUser)?currentUser:loadUser(); if(u)batch=u.batch}catch(e){}
+ if(!ros||!batch||!ros[batch]) return items;
+ const cell=ros[batch];
+ const idx=items.findIndex(it=>/Clinical|Camp/i.test(it.sub));
+ if(idx<0) return items;
+ const out=items.slice(); const o=out[idx];
+ if(cell==='CAMP'){ out[idx]={...o,s:start('09:30'),e:start('12:45'),short:fmt(start('09:30')),label:fmt(start('09:30'))+' – '+fmt(start('12:45')),sub:'Camp',t:''}; }
+ else{ out[idx]={...o,e:start('11:30'),label:o.label.split('–')[0].trim()+' – '+fmt(start('11:30')),t:cell}; }
+ return out;
+}
+function dateStrForDay(day, now){
+ const base=new Date(now._ds+'T00:00:00'); const d=new Date(base); d.setDate(base.getDate()+(day-base.getDay()));
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function itemsFor(day, ds){ return applyRoster(DAYS[day].items, ds); }
+function applyRemote(data){
+ if(!data||typeof data.version!=='number')return false;
+ const t=new Date(); const iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+ if(data.effectiveFrom&&iso<data.effectiveFrom)return false;
+ let savedVer=0; try{savedVer=JSON.parse(localStorage.getItem('ryz_timetable')||'{}').version||0}catch(e){}
+ if(data.version<savedVer)return false;
+ if(data.days){DAYS.forEach(dayObj=>{const arr=data.days[dayObj.name];if(Array.isArray(arr)){dayObj.items=arr.map(x=>({s:start(x.s),e:start(x.e),short:fmt(start(x.s)),label:fmt(start(x.s))+' – '+fmt(start(x.e)),sub:x.sub,t:x.t||''}))}})}
+ if(data.clinicalRoster)CLINIC_ROSTER=data.clinicalRoster;
+ try{localStorage.setItem('ryz_timetable',JSON.stringify(data))}catch(e){}
+ return true;
+}
+function loadRemote(){
+ try{const saved=localStorage.getItem('ryz_timetable');if(saved)applyRemote(JSON.parse(saved))}catch(e){}
+ fetch('https://aecym-builds.github.io/Ryzentronz/timetable.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&applyRemote(j))render()}).catch(()=>{});
+}
 const SHORT=['S','M','T','W','T','F','S'];
 const FEMALE=['Dr. Sahithi','Dr. Priyanka','Dr. Cithanjali','Dr. Jayanthi','Dr. Suchithra','Dr. Sreeshamna','Dr. Thiyaga Priya','Dr. Rahena'];
 const MALE=['Dr. Naik','Dr. Pradeep','Dr. Veerendranth'];
@@ -278,7 +310,7 @@ function nowInfo(){const d=new Date();
  return{day:d.getDay(),min:mins,_ds:ds,
  date:d.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'}),
  time:String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0')}}
-function stateOf(day,now){const it=DAYS[day].items;let cur=-1;it.forEach((x,i)=>{if(day===now.day&&now.min>=x.s&&now.min<x.e)cur=i});return cur}
+function stateOf(day,now){const it=day===now.day?itemsFor(day,now._ds):DAYS[day].items;let cur=-1;it.forEach((x,i)=>{if(day===now.day&&now.min>=x.s&&now.min<x.e)cur=i});return cur}
 const GRAD={rest:'linear-gradient(135deg,#F59E0B,#EF4444)',chadukondi:'linear-gradient(135deg,#312E81,#6D28D9)',paduko:'linear-gradient(135deg,#0F172A,#1E3A8A)',topper:'linear-gradient(135deg,#FBBF24,#F97316)',proxy:'linear-gradient(135deg,#0D9488,#22D3EE)',nidra:'linear-gradient(135deg,#FBBF24,#0D9488)',padukunta:'linear-gradient(135deg,#312E81,#1E3A8A)',sunday:'linear-gradient(135deg,#8B5CF6,#EC4899)'};
 function leisureLine(now){const m=now.min;
  if(now.day===0){if(m>=600&&m<750)return['Em undhi le inka',GRAD.sunday];if(m>=780&&m<840)return['sooper tasteuu',GRAD.sunday];if(m>=960&&m<1140)return['ipudu ayina worklu rayi!!',GRAD.sunday];if(m>=1200&&m<1320)return['repu veldhama?',GRAD.sunday];if(m>=570&&m<1320)return['No classes today',GRAD.sunday]}
@@ -293,7 +325,7 @@ function card(it,cur,i,compact){
   return '<div class="'+cls.join(' ')+'"><div class="grad"></div>'+body+'</div>';
 }
 function timeline(day,now){
-  const items=DAYS[day].items;
+  const items=itemsFor(day,dateStrForDay(day,now));
   const cur=stateOf(day,now);
   let h='<div class="timeline">';
   if(!items.length){h+='<div class="empty">No classes today</div>';return h+'</div>'}
@@ -462,13 +494,13 @@ function render(){
     DAYS.forEach((d,i)=>{const cur2=stateOf(i,now);
       h+='<div class="col"><h3 class="'+(i===now.day?'today':'')+'" style="cursor:pointer" onclick="selected='+i+';view=\'day\';render()">'+d.name.slice(0,3)+'</h3>';
       if(!d.items.length)h+='<div class="empty">No classes</div>';
-      d.items.forEach((it,k)=>h+='<div style="cursor:pointer" onclick="selected='+i+';view=\'day\';render()">'+card(it,cur2,k,true)+'</div>');h+='</div>'});
+      itemsFor(i,dateStrForDay(i,now)).forEach((it,k)=>h+='<div style="cursor:pointer" onclick="selected='+i+';view=\'day\';render()">'+card(it,cur2,k,true)+'</div>');h+='</div>'});
     c.innerHTML=h+'</div>';
   }
 }
 function setView(v){view=v;render()}
 function openEgg(){const m=document.createElement('div');m.id='eggModal';
-  m.innerHTML='<video src="easter.mp4" autoplay controls playsinline></video><button onclick="closeEgg()">✕</button>';
+  const __m=new Date().getHours()*60+new Date().getMinutes();const __src=(__m>=1350||__m<=180)?'easter_night.mp4':'easter.mp4';m.innerHTML='<video src="'+__src+'" autoplay controls playsinline></video><button onclick="closeEgg()">✕</button>';
   document.body.appendChild(m);const v=m.querySelector('video');if(v)v.play().catch(()=>{})}
 function closeEgg(){const m=document.getElementById('eggModal');if(m)m.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEgg()});
@@ -484,7 +516,7 @@ document.addEventListener('visibilitychange',()=>{const v=document.querySelector
  const enter=()=>{const typed=inp.value.trim().replace(/\s+/g,' ');if(!typed||!batch)return;
   const canon=ROSTER.find(r=>r.toLowerCase()===typed.toLowerCase())||typed;
   currentUser={name:canon,batch:batch};
-  try{localStorage.setItem('ryz_tester_user',JSON.stringify(currentUser))}catch(e){}
+  try{localStorage.setItem('ryz_tester_user',JSON.stringify(currentUser))}catch(e){}try{if(window.AndroidReminders&&AndroidReminders.setBatch)AndroidReminders.setBatch(batch)}catch(e){}
   ov.style.display='none';render()};
  btn.onclick=enter;
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
@@ -521,7 +553,7 @@ document.getElementById('starBtn').onclick=()=>{const p=document.getElementById(
 drawRems();drawRemHints();
 if(window.AndroidReminders){loadRems().forEach(r=>{if(!r.done){const at=new Date(r.date+'T'+r.time+':00').getTime();if(at>Date.now())AndroidReminders.schedule(r.id,r.text,at)}})}
 /* Update check (manual, via download symbol): newer -> banner + native notification; none -> exact maker line. */
-const CUR_VER='2.9';
+const CUR_VER='3.0';
 function verGt(a,b){const pa=a.split('.').map(Number),pb=b.split('.').map(Number);for(let i=0;i<Math.max(pa.length,pb.length);i++){const x=pa[i]||0,y=pb[i]||0;if(x!==y)return x>y}return false}
 async function checkUpdate(){
  const b=document.getElementById('updBanner'),m=document.getElementById('updMsg'),l=document.getElementById('updLink');
@@ -555,6 +587,7 @@ document.getElementById('dlBtn').onclick=()=>checkUpdate();
  l.onclick=function(ev){ev.preventDefault();if(AndroidReminders.installPending)AndroidReminders.installPending()};
  b.style.display='flex';
 }catch(e){}})();
+loadRemote();
 render();
 if(location.protocol.startsWith('http')&&'serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});

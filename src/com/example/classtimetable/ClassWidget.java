@@ -13,7 +13,16 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Locale;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /** Small playful widget: current time + the class synced to it, at any size. */
 public class ClassWidget extends AppWidgetProvider {
@@ -24,6 +33,7 @@ public class ClassWidget extends AppWidgetProvider {
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
         updateAll(context, manager, appWidgetIds);
         scheduleAlarm(context);
+        fetchRemote(context, manager, appWidgetIds);
     }
 
     @Override
@@ -50,7 +60,9 @@ public class ClassWidget extends AppWidgetProvider {
                 || Intent.ACTION_MY_PACKAGE_REPLACED.equals(action)
                 || ACTION_REFRESH.equals(action)) {
             scheduleAlarm(context);
-            updateAll(context, manager, manager.getAppWidgetIds(cn));
+            int[] ids = manager.getAppWidgetIds(cn);
+            updateAll(context, manager, ids);
+            fetchRemote(context, manager, ids);
         }
     }
 
@@ -73,7 +85,7 @@ public class ClassWidget extends AppWidgetProvider {
         Calendar now = Calendar.getInstance();
         int day = now.get(Calendar.DAY_OF_WEEK);
         int minutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
-        Schedule.ClassItem[] items = Schedule.forDay(day);
+        Schedule.ClassItem[] items = loadItems(context, day);
 
         // Time is drawn by TextClock — the system keeps it accurate every minute
         // without waking this app or firing an alarm.
@@ -185,6 +197,122 @@ public class ClassWidget extends AppWidgetProvider {
             flags |= PendingIntent.FLAG_IMMUTABLE;
         }
         return flags;
+    }
+
+    private static String dayName(int day) {
+        switch (day) {
+            case Calendar.SUNDAY: return "SUNDAY";
+            case Calendar.MONDAY: return "MONDAY";
+            case Calendar.TUESDAY: return "TUESDAY";
+            case Calendar.WEDNESDAY: return "WEDNESDAY";
+            case Calendar.THURSDAY: return "THURSDAY";
+            case Calendar.FRIDAY: return "FRIDAY";
+            default: return "SATURDAY";
+        }
+    }
+
+    private static int[] parseHM(String hm) {
+        String[] p = hm.split(":");
+        return new int[]{Integer.parseInt(p[0]), Integer.parseInt(p[1])};
+    }
+
+    /** Remote timetable (timetable.json on Pages) with bundled fallback, plus Dec-2026-style clinical roster by login batch. */
+    private static Schedule.ClassItem[] loadItems(Context ctx, int day) {
+        Schedule.ClassItem[] base = null;
+        JSONObject root = null;
+        try {
+            String json = ctx.getSharedPreferences("remote_tt", Context.MODE_PRIVATE).getString("json", null);
+            if (json != null) {
+                root = new JSONObject(json);
+                JSONObject days = root.optJSONObject("days");
+                JSONArray arr = days != null ? days.optJSONArray(dayName(day)) : null;
+                if (arr != null) {
+                    ArrayList<Schedule.ClassItem> list = new ArrayList<>();
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject o = arr.optJSONObject(i);
+                        if (o == null) continue;
+                        int[] sm = parseHM(o.optString("s", "09:30")), em = parseHM(o.optString("e", "10:30"));
+                        list.add(new Schedule.ClassItem(sm[0], sm[1], em[0], em[1],
+                                o.optString("sub", ""), o.optString("t", "")));
+                    }
+                    base = list.toArray(new Schedule.ClassItem[0]);
+                }
+            }
+        } catch (Exception ignored) {}
+        if (base == null) base = Schedule.forDay(day);
+        try {
+            if (root == null) {
+                String json = ctx.getSharedPreferences("remote_tt", Context.MODE_PRIVATE).getString("json", null);
+                if (json != null) root = new JSONObject(json);
+            }
+            if (root != null) {
+                JSONObject rosAll = root != null ? root.optJSONObject("clinicalRoster") : null;
+                if (rosAll == null) {
+                    rosAll = new JSONObject();
+                    String[][] rows = {
+                        {"2026-12-18", "Praveen Sir", "Priyanka Mam", "Rahena Mam", "Jayanthi Mam"},
+                        {"2026-12-21", "Nagasree Mam", "Jayanthi Mam", "CAMP", "CAMP"},
+                        {"2026-12-22", "Sahithi Mam", "Suchitra Mam", "Veerendra Sir", "Priyanka Mam"},
+                        {"2026-12-28", "CAMP", "CAMP", "Jayanthi Mam", "Nagasree Mam"},
+                        {"2026-12-29", "Priyanka Mam", "Sahithi Mam", "Suchitra Mam", "Veerendra Sir"},
+                        {"2026-12-31", "Shamna Mam", "Suchitra Mam", "Rahena Mam", "Sravya Mam"}
+                    };
+                    String[] keys = {"A", "B", "C", "D"};
+                    for (String[] r : rows) {
+                        JSONObject dayObj = new JSONObject();
+                        for (int k = 0; k < 4; k++) dayObj.put(keys[k], r[k + 1]);
+                        rosAll.put(r[0], dayObj);
+                    }
+                }
+                String batch = ctx.getSharedPreferences("user_prefs", Context.MODE_PRIVATE).getString("batch", "");
+                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().getTime());
+                JSONObject ros = rosAll != null ? rosAll.optJSONObject(today) : null;
+                String cell = (ros != null && !batch.isEmpty()) ? ros.optString(batch, "") : "";
+                if (!cell.isEmpty()) {
+                    for (int i = 0; i < base.length; i++) {
+                        String subj = base[i].subject.toLowerCase(Locale.US);
+                        if (subj.contains("clinical") || subj.contains("camp")) {
+                            if (cell.equals("CAMP")) {
+                                base[i] = new Schedule.ClassItem(9, 30, 12, 45, "Camp", "");
+                            } else {
+                                base[i] = new Schedule.ClassItem(base[i].start / 60, base[i].start % 60, 11, 30, base[i].subject, cell);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return base;
+    }
+
+    private static void fetchRemote(final Context ctx, final AppWidgetManager manager, final int[] ids) {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    conn = (HttpURLConnection) new URL("https://aecym-builds.github.io/Ryzentronz/timetable.json").openConnection();
+                    conn.setConnectTimeout(5000);
+                    conn.setReadTimeout(5000);
+                    conn.setUseCaches(false);
+                    if (conn.getResponseCode() != 200) return;
+                    BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    br.close();
+                    String json = sb.toString();
+                    new JSONObject(json); // validate before caching
+                    ctx.getSharedPreferences("remote_tt", Context.MODE_PRIVATE).edit().putString("json", json).apply();
+                    new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+                        @Override public void run() { updateAll(ctx, manager, ids); }
+                    });
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        }).start();
     }
 
     private static void scheduleAlarm(Context context) {
