@@ -8,6 +8,7 @@ import android.app.AlertDialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.media.AudioAttributes;
 import android.app.PendingIntent;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -156,12 +157,18 @@ public class MainActivity extends Activity {
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm == null) return;
             Notification.Builder b;
+            Uri sound = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.notification_tone);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                nm.createNotificationChannel(new NotificationChannel("updates", "App Updates", NotificationManager.IMPORTANCE_HIGH));
-                b = new Notification.Builder(this, "updates");
+                NotificationChannel ch = new NotificationChannel("updates_v2", "App Updates", NotificationManager.IMPORTANCE_HIGH);
+                ch.setSound(sound, new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+                nm.createNotificationChannel(ch);
+                b = new Notification.Builder(this, "updates_v2");
             } else {
                 b = new Notification.Builder(this);
             }
+            b.setSound(sound);
             Intent dl = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;

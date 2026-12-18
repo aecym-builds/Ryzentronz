@@ -1,6 +1,8 @@
 package com.example.classtimetable;
 
 import android.app.AlarmManager;
+import android.media.AudioAttributes;
+import android.net.Uri;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -11,7 +13,7 @@ import android.content.Intent;
 import android.os.Build;
 
 public class ReminderReceiver extends BroadcastReceiver {
-    static final String CHANNEL = "reminders";
+    static final String CHANNEL = "reminders_v2";
     static final String EXTRA_TITLE = "title";
 
     static PendingIntent pending(Context ctx, int id, String title) {
@@ -61,12 +63,18 @@ public class ReminderReceiver extends BroadcastReceiver {
         NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         Notification.Builder b;
+        Uri sound = Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.notification_tone);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_HIGH));
+            NotificationChannel ch = new NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(sound, new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            nm.createNotificationChannel(ch);
             b = new Notification.Builder(context, CHANNEL);
         } else {
             b = new Notification.Builder(context);
         }
+        b.setSound(sound);
         Intent open = new Intent(context, MainActivity.class);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
