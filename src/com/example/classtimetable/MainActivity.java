@@ -231,24 +231,34 @@ public class MainActivity extends Activity {
 
         /** In-app APK download via DownloadManager: saves to Downloads and notifies when done. */
         @JavascriptInterface
-        public void downloadUpdate(String url) {
+        public boolean downloadUpdate(String url) {
             try {
                 final MainActivity a = MainActivity.this; final String fu = url;
+                final boolean[] ok = {false};
+                final Object lock = new Object();
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         try {
                             DownloadManager dm = (DownloadManager) a.getSystemService(DOWNLOAD_SERVICE);
-                            if (dm == null) return;
-                            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(fu));
-                            req.setTitle("Ryzentronz update");
-                            req.setDescription("New version APK");
-                            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Ryzentronz-new.apk");
-                            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                            dm.enqueue(req);
+                            if (dm != null) {
+                                DownloadManager.Request req = new DownloadManager.Request(Uri.parse(fu));
+                                req.setTitle("Ryzentronz update");
+                                req.setDescription("New version APK");
+                                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Ryzentronz-new.apk");
+                                req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                                long id = dm.enqueue(req);
+                                if (id >= 0) {
+                                    ok[0] = true;
+                                    android.widget.Toast.makeText(a, "Downloading update…", android.widget.Toast.LENGTH_LONG).show();
+                                }
+                            }
                         } catch (Exception ignored) {}
+                        synchronized (lock) { lock.notifyAll(); }
                     }
                 });
-            } catch (Exception ignored) {}
+                synchronized (lock) { lock.wait(4000); }
+                return ok[0];
+            } catch (Exception ignored) { return false; }
         }
 
         /** Manual update-check notification (download-symbol tap): newer version -> notification whose tap downloads the APK. */

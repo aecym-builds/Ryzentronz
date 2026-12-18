@@ -506,7 +506,7 @@ async function checkUpdate(){
   const asset=(j.assets||[]).find(a=>String(a.name||'').endsWith('.apk'));
   if(tag&&asset&&verGt(tag,CUR_VER)){
    m.textContent='New version '+j.tag_name+' available';
-   l.href=asset.browser_download_url;l.style.display='';l.onclick=function(ev){if(window.AndroidReminders&&AndroidReminders.downloadUpdate){ev.preventDefault();AndroidReminders.downloadUpdate(asset.browser_download_url)}};
+   l.href=asset.browser_download_url;l.style.display='';l.onclick=function(ev){try{if(window.AndroidReminders&&AndroidReminders.downloadUpdate&&AndroidReminders.downloadUpdate(asset.browser_download_url)){ev.preventDefault();return}}catch(e){}};
    b.style.display='flex';
    if(window.AndroidReminders&&AndroidReminders.notifyUpdate)AndroidReminders.notifyUpdate(j.tag_name,asset.browser_download_url);
   }else{
