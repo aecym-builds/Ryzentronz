@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.classtimetable"
-    android:versionCode="8"
-    android:versionName="2.4">
+    android:versionCode="9"
+    android:versionName="2.5">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
     <application
         android:label="Ryzentronz"
         android:icon="@drawable/app_icon"
         android:roundIcon="@drawable/app_icon"
         android:allowBackup="false"
+        android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
 

@@ -13,7 +13,7 @@ import android.content.Intent;
 import android.os.Build;
 
 public class ReminderReceiver extends BroadcastReceiver {
-    static final String CHANNEL = "reminders_v2";
+    static final String CHANNEL = "reminders_v3";
     static final String EXTRA_TITLE = "title";
 
     static PendingIntent pending(Context ctx, int id, String title) {

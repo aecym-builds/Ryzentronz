@@ -160,12 +160,12 @@ public class MainActivity extends Activity {
             Notification.Builder b;
             Uri sound = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.notification_tone);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                NotificationChannel ch = new NotificationChannel("updates_v2", "App Updates", NotificationManager.IMPORTANCE_HIGH);
+                NotificationChannel ch = new NotificationChannel("updates_v3", "App Updates", NotificationManager.IMPORTANCE_HIGH);
                 ch.setSound(sound, new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
                 nm.createNotificationChannel(ch);
-                b = new Notification.Builder(this, "updates_v2");
+                b = new Notification.Builder(this, "updates_v3");
             } else {
                 b = new Notification.Builder(this);
             }
