@@ -40,6 +40,7 @@ javac -source 8 -target 8 -classpath "${JAR}" -d "${BUILD}/classes" \
   "${ROOT}/src/com/example/classtimetable/Schedule.java" \
   "${ROOT}/src/com/example/classtimetable/ClassWidget.java" \
   "${ROOT}/src/com/example/classtimetable/MainActivity.java" \
+  "${ROOT}/src/com/example/classtimetable/DownloadCompleteReceiver.java" \
   "${ROOT}/src/com/example/classtimetable/ReminderReceiver.java" \
   "${ROOT}/src/com/example/classtimetable/BootReceiver.java" 2>/dev/null
 

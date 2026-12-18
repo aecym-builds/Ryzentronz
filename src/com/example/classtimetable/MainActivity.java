@@ -12,6 +12,7 @@ import android.media.AudioAttributes;
 import android.app.PendingIntent;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.database.Cursor;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -238,9 +239,9 @@ public class MainActivity extends Activity {
 
         /** In-app APK download via DownloadManager: saves to Downloads and notifies when done. */
         @JavascriptInterface
-        public boolean downloadUpdate(String url) {
+        public boolean downloadUpdate(String url, String version) {
             try {
-                final MainActivity a = MainActivity.this; final String fu = url;
+                final MainActivity a = MainActivity.this; final String fu = url; final String fv = version;
                 final boolean[] ok = {false};
                 final Object lock = new Object();
                 runOnUiThread(new Runnable() {
@@ -254,6 +255,7 @@ public class MainActivity extends Activity {
                                 req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "Ryzentronz-new.apk");
                                 req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
                                 long id = dm.enqueue(req);
+                                if (id >= 0) DownloadCompleteReceiver.savePending(a, id, fv);
                                 if (id >= 0) {
                                     ok[0] = true;
                                     android.widget.Toast.makeText(a, "Downloading update…", android.widget.Toast.LENGTH_LONG).show();
@@ -266,6 +268,49 @@ public class MainActivity extends Activity {
                 synchronized (lock) { lock.wait(4000); }
                 return ok[0];
             } catch (Exception ignored) { return false; }
+        }
+
+        /** Returns "version|localUri" if a downloaded update is ready to install, "failed" if it failed, "" otherwise. */
+        @JavascriptInterface
+        public String getPendingUpdate() {
+            try {
+                android.content.SharedPreferences prefs = getSharedPreferences(DownloadCompleteReceiver.PREFS, MODE_PRIVATE);
+                long id = prefs.getLong("id", -1);
+                String version = prefs.getString("version", "");
+                if (id < 0) return "";
+                DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+                if (dm == null) return "";
+                Cursor c = dm.query(new DownloadManager.Query().setFilterById(id));
+                if (c == null) return "";
+                try {
+                    if (!c.moveToFirst()) return "";
+                    int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                        String uri = c.getString(c.getColumnIndexOrThrow(DownloadManager.COLUMN_LOCAL_URI));
+                        return uri == null ? "" : (version + "|" + uri);
+                    }
+                    if (status == DownloadManager.STATUS_FAILED) {
+                        DownloadCompleteReceiver.clearPending(MainActivity.this);
+                        return "failed";
+                    }
+                    return "";
+                } finally { c.close(); }
+            } catch (Exception ignored) { return ""; }
+        }
+
+        /** Opens the Android installer for the downloaded update APK. */
+        @JavascriptInterface
+        public void installPending() {
+            try {
+                String pending = getPendingUpdate();
+                if (pending.isEmpty() || pending.equals("failed")) return;
+                String uri = pending.substring(pending.indexOf('|') + 1);
+                Intent install = new Intent(Intent.ACTION_VIEW);
+                install.setDataAndType(Uri.parse(uri), "application/vnd.android.package-archive");
+                install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(install);
+                DownloadCompleteReceiver.clearPending(MainActivity.this);
+            } catch (Exception ignored) {}
         }
 
         /** Manual update-check notification (download-symbol tap): newer version -> notification whose tap downloads the APK. */

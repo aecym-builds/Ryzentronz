@@ -507,7 +507,7 @@ async function checkUpdate(){
   const asset=(j.assets||[]).find(a=>String(a.name||'').endsWith('.apk'));
   if(tag&&asset&&verGt(tag,CUR_VER)){
    m.textContent='New version '+j.tag_name+' available';
-   l.href=asset.browser_download_url;l.style.display='';l.onclick=function(ev){try{if(window.AndroidReminders&&AndroidReminders.downloadUpdate&&AndroidReminders.downloadUpdate(asset.browser_download_url)){ev.preventDefault();return}}catch(e){}};
+   l.href=asset.browser_download_url;l.style.display='';l.onclick=function(ev){try{if(window.AndroidReminders&&AndroidReminders.downloadUpdate&&AndroidReminders.downloadUpdate(asset.browser_download_url,j.tag_name)){ev.preventDefault();return}}catch(e){}};
    b.style.display='flex';clearTimeout(window.__updT);
    if(window.AndroidReminders&&AndroidReminders.notifyUpdate)AndroidReminders.notifyUpdate(j.tag_name,asset.browser_download_url);
   }else{
@@ -519,6 +519,17 @@ async function checkUpdate(){
 }
 document.getElementById('dlBtn').onclick=()=>checkUpdate();
 (function(){try{if(localStorage.getItem('ryz_pinged'))return}catch(e){return}var done=function(){try{localStorage.setItem('ryz_pinged','1')}catch(e){}};var EP='';if(EP){fetch(EP,{method:'POST',keepalive:true}).then(function(r){if(r.ok)done()}).catch(function(){});return}var i=new Image();i.onload=done;i.src='https://hits.seeyoufarm.com/api/count/incr/?url='+encodeURIComponent('https://github.com/aecym-builds/Ryzentronz')})();
+/* Downloaded-update install prompt: if a previous in-app download finished, offer install inside the app. */
+(function(){try{
+ if(!(window.AndroidReminders&&AndroidReminders.getPendingUpdate))return;
+ var p=AndroidReminders.getPendingUpdate();if(!p||p==='failed')return;
+ var parts=p.split('|');if(parts.length<2)return;
+ var b=document.getElementById('updBanner'),m=document.getElementById('updMsg'),l=document.getElementById('updLink');
+ m.textContent='Version '+parts[0]+' downloaded';
+ l.textContent='Install';l.href='#';l.style.display='';
+ l.onclick=function(ev){ev.preventDefault();if(AndroidReminders.installPending)AndroidReminders.installPending()};
+ b.style.display='flex';
+}catch(e){}})();
 render();
 if(location.protocol.startsWith('http')&&'serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
