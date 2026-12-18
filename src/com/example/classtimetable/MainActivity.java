@@ -99,7 +99,9 @@ public class MainActivity extends Activity {
             @Override public void run() {
                 HttpURLConnection conn = null;
                 try {
-                    long installedAt = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+                    android.content.pm.PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                    long installedAt = pi.lastUpdateTime;
+                    final String installedVer = pi.versionName == null ? "" : pi.versionName;
                     URL url = new URL("https://api.github.com/repos/aecym-builds/Ryzentronz/releases/latest");
                     conn = (HttpURLConnection) url.openConnection();
                     conn.setConnectTimeout(5000);
@@ -127,7 +129,13 @@ public class MainActivity extends Activity {
                             break;
                         }
                     }
-                    if (dlUrl == null || dlUrl.isEmpty() || remoteMs <= installedAt + 60000L) return;
+                    String tag = rel.optString("tag_name", "").replaceFirst("^v", "");
+                    boolean newer = !tag.isEmpty() && isNewerVersion(tag, installedVer);
+                    if (dlUrl == null || dlUrl.isEmpty() || !newer) {
+                        // Already on (or ahead of) the latest release: clear any stale update notification.
+                        cancelUpdateNotification();
+                        return;
+                    }
                     final String finalUrl = dlUrl;
                     runOnUiThread(new Runnable() {
                         @Override public void run() {
@@ -152,6 +160,25 @@ public class MainActivity extends Activity {
                 }
             }
         }).start();
+    }
+
+    private static boolean isNewerVersion(String remote, String installed) {
+        try {
+            String[] a = remote.split("\\."), b = installed.split("\\.");
+            for (int i = 0; i < Math.max(a.length, b.length); i++) {
+                int x = i < a.length ? Integer.parseInt(a[i]) : 0;
+                int y = i < b.length ? Integer.parseInt(b[i]) : 0;
+                if (x != y) return x > y;
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
+    private void cancelUpdateNotification() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null) nm.cancel(9901);
+        } catch (Exception ignored) {}
     }
 
     private void showUpdateNotification(String url) {
